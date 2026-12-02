@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cà Phê Gần Đây – Quán cà phê gần bạn ở Sài Gòn</title>
+<meta name="description" content="Tìm quán cà phê gần bạn ở TP.HCM: lọc theo chủ đề làm việc, sân vườn, view đẹp, cà phê sách, phin truyền thống; xem giờ mở cửa, giá và chỉ đường bằng Google Maps.">
+<link rel="canonical" href="https://capheganday.com/">
+<meta name="theme-color" content="#2a1810">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cà Phê Gần Đây">
+<meta property="og:title" content="Cà Phê Gần Đây – Quán cà phê gần bạn ở Sài Gòn">
+<meta property="og:description" content="Tìm quán cà phê hợp gu ngay gần bạn, xem giờ mở cửa, giá và chỉ đường bằng Google Maps.">
+<meta property="og:url" content="https://capheganday.com/">
+<meta property="og:locale" content="vi_VN">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232a1810'/%3E%3Cpath d='M7 10h18l-2 4H9z' fill='%23e5402a'/%3E%3Cpath d='M10 14l-2 12M22 14l2 12M11 21h10' stroke='%23e5402a' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="leaflet.css">
+<style>
+/* VOICE everyday city guide: warm, quick, practical
+   IDEA a Saigon sidewalk café: espresso-dark awning, red plastic stool, condensed-milk white tables
+   PICTURE the live map of the city with café pins, beside the list it drives
+   COLOUR espresso #2a1810 bands, milk-white ground, stool red #e5402a accent, leaf green for "đang mở"
+   TYPE Be Vietnam Pro 800 display + Be Vietnam Pro text
+   LAYOUT laptop: search band, then list | sticky map; phone: search, map 44vh, list */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf9,#140d09);--card:light-dark(#ffffff,#1f1510);--ink:light-dark(#21140d,#f4ebe2);--mute:light-dark(#6d5a4d,#b9a698);--line:light-dark(#eadfd4,#3a2a20);--esp:#2a1810;--esp2:#3c2418;--milk:#f7efe4;--red:#e5402a;--redink:light-dark(#c4301b,#ff7a63);--ok:light-dark(#2f7d3a,#6fcf7b);--chip:light-dark(#f4ebe1,#2b1e17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+header.top{background:var(--esp);color:var(--milk);position:sticky;top:0;z-index:1000}
+header.top .wrap{display:flex;align-items:center;gap:16px;height:64px}
+.logo{flex:none;display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:20px;letter-spacing:-.02em;white-space:nowrap}
+.logo small{font-weight:500;font-size:13px;opacity:.7}
+nav.main{margin-left:auto;display:flex;gap:4px;overflow-x:auto}
+nav.main a{text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:500;font-size:15px;white-space:nowrap}
+nav.main a:hover{background:var(--esp2)}
+.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--red);color:#fff;font-size:13px;text-align:center;margin-left:4px}
+.hero{background:var(--esp);color:var(--milk);padding:18px 0 18px}
+.hero h1{font-size:clamp(28px,3.6vw,42px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance;max-width:16em}
+.hero p{margin:0 0 14px;opacity:.82;max-width:60ch}
+.search{display:flex;gap:8px;flex-wrap:wrap}
+.search label{flex:1 1 280px;display:flex;align-items:center;gap:8px;background:#fff;color:#21140d;border-radius:14px;padding:0 14px;min-height:52px}
+.search input{border:0;outline:0;flex:1;background:transparent;color:inherit;min-height:50px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;text-decoration:none;white-space:nowrap}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.big{min-height:52px;padding:0 20px;border-radius:14px}
+.btn:hover{filter:brightness(1.06)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 2px;scrollbar-width:none}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #5a3a2a;background:transparent;color:var(--milk);font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--milk);color:var(--esp);border-color:var(--milk)}
+.chip i{font-style:normal;opacity:.65;font-size:13px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;padding-top:20px;padding-bottom:40px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar .count{font-weight:800;font-size:18px;margin-right:auto}
+.sel{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
+.tog{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:500}
+.tog[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.loc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--chip);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:15px}
+.loc b{font-weight:600}
+.loc .grow{flex:1 1 200px}
+.picker{display:none;flex-wrap:wrap;gap:6px;width:100%}
+.picker.on{display:flex}
+.picker button{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px}
+.list{display:grid;gap:12px}
+.cafe{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;transition:border-color .15s}
+.cafe.hot{border-color:var(--red)}
+.thumb{width:96px;height:96px;border-radius:14px;overflow:hidden;display:block;border:0;padding:0;background:none}
+.thumb svg{display:block;width:100%;height:100%}
+.cafe h3{margin:0;font-size:18px;line-height:1.25;letter-spacing:-.01em}
+.cafe h3 button{all:unset;cursor:pointer}
+.cafe h3 button:hover{text-decoration:underline}
+.meta{font-size:14px;color:var(--mute);margin:2px 0 6px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;align-items:center}
+.open{color:var(--ok);font-weight:600;white-space:nowrap}
+.closed{color:var(--mute);font-weight:600;white-space:nowrap}
+.price,.dist{white-space:nowrap;font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tag{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--chip)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts .btn{min-height:40px;font-size:14px;padding:0 12px}
+.save[aria-pressed=true]{color:var(--redink);border-color:var(--redink)}
+.empty{padding:32px;text-align:center;border:1px dashed var(--line);border-radius:18px;color:var(--mute)}
+.mapbox{position:sticky;top:80px;height:calc(100svh - 100px);min-height:420px;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#efe6da}
+#map{position:absolute;inset:0}
+.leaflet-container{font:inherit;background:light-dark(#efe6da,#231812)}
+.pin{width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--esp);border:3px solid #fff;box-shadow:0 2px 6px #0005;display:grid;place-items:center}
+.pin span{transform:rotate(45deg);color:#fff;font-weight:800;font-size:13px}
+.pin.on{background:var(--red);transform:rotate(-45deg) scale(1.2)}
+.pin.mine{background:#2f7d3a}
+.me{width:20px;height:20px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 8px #1a73e833}
+.lbl{color:light-dark(#7a6454,#a8917f);font-weight:600;font-size:13px;white-space:nowrap;text-align:center}
+.pop b{display:block;font-size:15px}
+.pop a{color:var(--redink);font-weight:600}
+.mapnote{position:absolute;left:12px;bottom:12px;z-index:500;background:var(--card);color:var(--ink);border-radius:10px;padding:6px 10px;font-size:13px;box-shadow:0 1px 4px #0003;max-width:calc(100% - 24px)}
+section.band{padding:clamp(32px,5vw,64px) 0;border-top:1px solid var(--line)}
+section.band h2{font-size:clamp(28px,3.4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px}
+section.band .sub{color:var(--mute);margin:0 0 22px;max-width:62ch}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.theme{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;color:var(--ink);min-height:80px}
+.theme:hover{border-color:var(--red)}
+.theme svg{width:56px;height:56px;border-radius:12px}
+.theme b{display:block;font-size:16px}
+.theme span{font-size:14px;color:var(--mute)}
+.areas{display:flex;flex-wrap:wrap;gap:8px}
+.areas button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font-weight:500}
+.contrib{background:var(--esp);color:var(--milk);border-top:0}
+.contrib .sub{color:#d9c8b8}
+form.add{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:820px}
+form.add label{display:grid;gap:4px;font-size:14px;font-weight:500}
+form.add input,form.add select{min-height:46px;border-radius:12px;border:1px solid #5a3a2a;background:#fff;color:#21140d;padding:0 12px}
+form.add .full{grid-column:1/-1}
+.pickpt{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+.msg{min-height:1.4em;font-weight:600;color:#ffd8cf}
+footer{background:#1a0f0a;color:#cdb9a8;padding:32px 0;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between}
+footer b{color:var(--milk)}
+dialog{border:0;padding:0;border-radius:22px;width:min(640px,calc(100% - 24px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#140b07b3}
+.dlg-art{height:180px}
+.dlg-art svg{width:100%;height:100%;display:block}
+.dlg-body{padding:20px 22px 22px}
+.dlg-body h2{margin:0;font-size:30px;line-height:1.1;letter-spacing:-.02em}
+.dlg-body p{margin:8px 0}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;font-size:15px;margin:12px 0}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0}
+.x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#21140d;font-size:22px;line-height:1}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:3000;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.sgband{padding-top:22px;padding-bottom:4px}
+.sghead{display:flex;align-items:flex-end;gap:12px 20px;flex-wrap:wrap;margin-bottom:12px}
+.sghead h2{font-size:clamp(24px,2.6vw,30px);line-height:1.1;letter-spacing:-.02em;margin:0}
+.sghead p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.sghead .grow{flex:1 1 260px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scroll-behavior:smooth}
+.sg{flex:0 0 min(280px,78%);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.sgimg{display:block;width:100%;height:168px;padding:0;border:0;background:none;position:relative}
+.sgimg svg,.sgimg img{width:100%;height:100%;object-fit:cover;display:block}
+.pc{position:absolute;right:8px;bottom:8px;background:#000a;color:#fff;font-size:13px;padding:2px 8px;border-radius:8px}
+.sgb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.why{font-size:13px;color:var(--redink);font-weight:600}
+.sg h3{margin:0;font-size:18px;line-height:1.2;letter-spacing:-.01em}
+.sg .acts{margin-top:auto;padding-top:6px}
+.arrows{display:flex;gap:6px}
+.arrows button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;line-height:1}
+.sgempty{flex:1 0 100%;padding:24px;border:1px dashed var(--line);border-radius:18px;color:var(--mute);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.gal{position:relative;background:#2a1810}
+.gal .rail{gap:0;padding:0;height:260px}
+.slide{flex:0 0 100%;scroll-snap-align:start;position:relative;height:100%}
+.slide svg,.slide img{width:100%;height:100%;object-fit:cover;display:block}
+.cap{position:absolute;left:12px;bottom:12px;background:#000b;color:#fff;font-size:13px;padding:4px 10px;border-radius:8px;display:flex;gap:10px;align-items:center;max-width:calc(100% - 130px)}
+.cap button{all:unset;cursor:pointer;text-decoration:underline}
+.gal .arrows{position:absolute;right:12px;bottom:12px}
+.gal .arrows button{background:#fffe;color:#21140d;border:0}
+.dots{display:flex;gap:6px;overflow-x:auto;padding:10px 22px 0}
+.dots button{flex:none;width:64px;height:44px;border-radius:8px;overflow:hidden;border:2px solid transparent;padding:0;background:none}
+.dots button[aria-current=true]{border-color:var(--red)}
+.dots svg,.dots img{width:100%;height:100%;object-fit:cover;display:block}
+.upl{position:relative;overflow:hidden}
+.upl input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+@media(max-width:600px){.gal .rail{height:200px}.sgimg{height:150px}.sghead .arrows{display:none}.tabs{flex-wrap:nowrap;overflow-x:auto;width:100%}.tabs .tog{flex:none}}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.mapbox{position:relative;top:0;height:44svh;min-height:300px;order:-1}}
+@media(max-width:600px){header.top .wrap{height:56px}.logo small{display:none}nav.main a{padding:8px}nav.main .hide-s{display:none}.hero p{display:none}.hero h1{margin-bottom:12px}.cafe{grid-template-columns:72px minmax(0,1fr)}.thumb{width:72px;height:72px}form.add{grid-template-columns:minmax(0,1fr)}.dlg-art{height:130px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#kham-pha" aria-label="Cà Phê Gần Đây – trang chủ">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M6 9h18l-2 4H8z" fill="#e5402a"/><rect x="5" y="6" width="20" height="4" rx="2" fill="#ff6a50"/><path d="M9 13l-2 13M21 13l2 13M10 20h10" stroke="#e5402a" stroke-width="2.4" stroke-linecap="round"/></svg>
+    Cà Phê Gần Đây <small>Sài Gòn</small></a>
+  <nav class="main" aria-label="Chính">
+    <a href="#kham-pha" class="hide-s">Khám phá</a>
+    <a href="#goi-y">Gợi ý</a>
+    <a href="#chu-de">Chủ đề</a>
+    <a href="#da-luu" id="navSaved">Đã lưu<span class="badge" id="savedN">0</span></a>
+    <a href="#them-quan" class="hide-s">Thêm quán</a>
+  </nav>
+</div></header>
+
+<div class="hero" id="kham-pha"><div class="wrap">
+  <h1>Tìm quán cà phê hợp gu, ngay gần bạn</h1>
+  <p>Lọc theo chủ đề, khu vực, giờ mở cửa, rồi bấm một nút để Google Maps chỉ đường tới quán.</p>
+  <form class="search" id="searchForm" role="search">
+    <label for="q"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="q" type="search" placeholder="Tên quán, đường, quận…" autocomplete="off"></label>
+    <button class="btn red big" type="button" id="nearBtn"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 19-3-5-3 5z" fill="currentColor" transform="rotate(45 12 12)"/></svg>Quán gần tôi</button>
+  </form>
+  <div class="chips" id="chips" aria-label="Chủ đề"></div>
+</div></div>
+
+<section class="wrap sgband" id="goi-y" aria-labelledby="sgT">
+  <div class="sghead"><div class="grow"><h2 id="sgT">Gợi ý cho bạn</h2><p id="sgWhy"></p></div>
+    <div class="tabs" id="sgTabs"><button class="tog" type="button" data-sg="now" aria-pressed="true">Hợp giờ này</button><button class="tog" type="button" data-sg="near" aria-pressed="false">Gần bạn</button><button class="tog" type="button" data-sg="taste" aria-pressed="false">Hợp gu đã lưu</button></div>
+    <div class="arrows"><button type="button" data-rail="-1" aria-label="Gợi ý trước">‹</button><button type="button" data-rail="1" aria-label="Gợi ý sau">›</button></div></div>
+  <div class="rail" id="sgRail" tabindex="0" aria-label="Danh sách quán gợi ý"></div>
+</section>
+
+<main class="wrap app">
+  <div>
+    <div class="loc" id="locBox">
+      <span class="grow" id="locText">Chưa có vị trí của bạn. Bấm “Quán gần tôi” hoặc chọn khu vực.</span>
+      <button class="btn" type="button" id="pickBtn">Chọn vị trí</button>
+      <div class="picker" id="picker"></div>
+    </div>
+    <div class="bar">
+      <span class="count" id="count" aria-live="polite"></span>
+      <button class="tog" type="button" id="openTog" aria-pressed="false">Đang mở</button>
+      <select class="sel" id="area" aria-label="Khu vực"></select>
+      <select class="sel" id="sort" aria-label="Sắp xếp">
+        <option value="near">Gần nhất</option><option value="cheap">Giá thấp</option><option value="name">Tên A–Z</option>
+      </select>
+    </div>
+    <div class="list" id="list"></div>
+    <p class="note">Dữ liệu mẫu gồm các quán nổi tiếng ở TP.HCM; giá và giờ mở cửa là ước tính, hãy kiểm tra trên Google Maps trước khi đi.</p>
+  </div>
+  <div class="mapbox"><div id="map" role="region" aria-label="Bản đồ quán cà phê"></div><div class="mapnote" id="mapNote">Đang tải bản đồ…</div></div>
+</main>
+
+<section class="band" id="chu-de"><div class="wrap">
+  <h2>Đi cà phê theo chủ đề</h2>
+  <p class="sub">Làm việc cả buổi, đọc sách, hẹn hò hay chỉ muốn một ly phin vỉa hè: chọn gu, danh sách và bản đồ đổi theo.</p>
+  <div class="themes" id="themes"></div>
+  <h2 style="margin-top:40px;font-size:28px">Theo khu vực</h2>
+  <p class="sub">Mỗi nút đặt vị trí của bạn ở trung tâm khu vực đó để xếp quán theo khoảng cách.</p>
+  <div class="areas" id="areas"></div>
+</div></section>
+
+<section class="band" id="da-luu"><div class="wrap">
+  <h2>Quán đã lưu</h2>
+  <p class="sub">Bấm “Lưu” trên thẻ quán để gom vào đây. Danh sách lưu trong trình duyệt này.</p>
+  <div class="list" id="savedList" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr))"></div>
+</div></section>
+
+<section class="band contrib" id="them-quan"><div class="wrap">
+  <h2>Thêm quán bạn yêu thích</h2>
+  <p class="sub">Điền thông tin, rồi bấm “Chọn trên bản đồ” và chạm vào vị trí quán. Quán mới hiện ngay trên bản đồ của bạn.</p>
+  <form class="add" id="addForm">
+    <label>Tên quán<input id="fName" required maxlength="60"></label>
+    <label>Địa chỉ<input id="fAddr" required maxlength="120" placeholder="Số nhà, đường, phường"></label>
+    <label>Khu vực<select id="fArea"></select></label>
+    <label>Chủ đề<select id="fTheme"></select></label>
+    <label>Giá từ (nghìn đồng)<input id="fLo" type="number" min="5" max="500" value="35"></label>
+    <label>Giá đến (nghìn đồng)<input id="fHi" type="number" min="5" max="500" value="65"></label>
+    <label>Mở cửa<input id="fOpen" type="time" value="07:00"></label>
+    <label>Đóng cửa<input id="fClose" type="time" value="22:00"></label>
+    <label class="full">Ảnh quán (tùy chọn, tối đa 6 ảnh)<input id="fImg" type="file" accept="image/*" multiple style="padding-top:10px"></label>
+    <div class="full pickpt"><button class="btn" type="button" id="fPick">Chọn trên bản đồ</button><span id="fPt">Chưa chọn vị trí, sẽ dùng tâm khu vực.</span></div>
+    <div class="full acts"><button class="btn red big" type="submit">Thêm quán</button><span class="msg" id="fMsg" aria-live="polite"></span></div>
+  </form>
+</div></section>
+
+<footer><div class="wrap">
+  <div><b>Cà Phê Gần Đây</b> · capheganday.com<br>Bản đồ quán cà phê theo gu, theo khu vực.</div>
+  <div>Chỉ đường do Google Maps cung cấp.<br>Nền bản đồ © OpenStreetMap contributors.</div>
+  <div>Góp ý quán mới: dùng mục <a href="#them-quan">Thêm quán</a>.</div>
+</div></footer>
+
+<dialog id="dlg" aria-labelledby="dName"><div style="position:relative">
+  <div class="gal" id="dGal"></div><div class="dots" id="dDots"></div>
+  <button class="x" type="button" id="dClose" aria-label="Đóng">×</button>
+  <div class="dlg-body" id="dBody"></div>
+</div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const THEMES=[
+ {id:'work',name:'Làm việc yên tĩnh',c:'#3b6e8f',ic:'M14 18h28v18H14zM10 38h36'},
+ {id:'vintage',name:'Vintage, hoài niệm',c:'#a0522d',ic:'M18 16h20v24H18zM22 22h12M22 28h12M22 34h8'},
+ {id:'garden',name:'Sân vườn xanh',c:'#3f7d3c',ic:'M28 40V22M28 26c-8 0-10-8-10-8s8-2 10 6M28 30c8 0 10-8 10-8s-8-2-10 6'},
+ {id:'view',name:'View đẹp, sân thượng',c:'#c0682a',ic:'M10 38h36M16 38V24h6v14M26 38V16h6v22M36 38V28h6v10'},
+ {id:'books',name:'Cà phê sách',c:'#6b4fa0',ic:'M14 16h12v24H14zM30 16h12v24H30zM26 18v20'},
+ {id:'classic',name:'Phin truyền thống',c:'#5c3a21',ic:'M20 18h16l-2 8H22zM18 26h20M24 30v8h8v-8'},
+ {id:'specialty',name:'Specialty, rang xay',c:'#b2342a',ic:'M28 14c-7 0-10 6-10 13s4 13 10 13 10-6 10-13-3-13-10-13zM28 15c-3 8 3 16 0 24'},
+ {id:'date',name:'Hẹn hò',c:'#c23b5a',ic:'M28 40s-12-8-12-16a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 8-12 16-12 16z'},
+ {id:'late',name:'Mở khuya',c:'#2c3e70',ic:'M34 14a12 12 0 1 0 8 20 10 10 0 0 1-8-20z'},
+ {id:'family',name:'Gia đình, trẻ em',c:'#d08a1f',ic:'M20 20a4 4 0 1 0 0 .1M36 20a4 4 0 1 0 0 .1M14 40v-10a6 6 0 0 1 12 0v10M30 40v-10a6 6 0 0 1 12 0v10'}];
+const AREAS=[
+ {id:'q1',name:'Quận 1',lat:10.7756,lng:106.7004},{id:'q3',name:'Quận 3',lat:10.7835,lng:106.6862},
+ {id:'td',name:'Thảo Điền',lat:10.8040,lng:106.7360},{id:'bt',name:'Bình Thạnh',lat:10.8120,lng:106.7000},
+ {id:'pn',name:'Phú Nhuận',lat:10.7990,lng:106.6800},{id:'q5',name:'Quận 5',lat:10.7560,lng:106.6670},
+ {id:'q7',name:'Quận 7',lat:10.7340,lng:106.7220},{id:'q10',name:'Quận 10',lat:10.7730,lng:106.6680}];
+const BASE=[
+ {id:'workshop',name:'The Workshop Coffee',addr:'27 Ngô Đức Kế, Bến Nghé',area:'q1',lat:10.7737,lng:106.7052,p:[60,110],o:'07:00',cl:'21:00',t:['specialty','work'],f:['Wifi','Ổ cắm','Máy lạnh'],d:'Xưởng rang trên tầng cao, quầy pha ở giữa phòng, cửa sổ lớn nhìn ra phố cũ.'},
+ {id:'cong',name:'Cộng Cà Phê Lý Tự Trọng',addr:'26 Lý Tự Trọng, Bến Nghé',area:'q1',lat:10.7806,lng:106.7019,p:[35,65],o:'07:00',cl:'23:30',t:['vintage','late'],f:['Wifi','Máy lạnh'],d:'Nội thất bao cấp màu xanh lính, cốt dừa cà phê là món nên thử.'},
+ {id:'okkio',name:'Okkio Caffe',addr:'120–122 Lê Lợi, Bến Thành',area:'q1',lat:10.7727,lng:106.6985,p:[55,95],o:'07:00',cl:'22:00',t:['specialty','vintage'],f:['Wifi','Máy lạnh'],d:'Nép trên tầng lầu một dãy nhà cũ, đồ pha thủ công làm kỹ.'},
+ {id:'lusine',name:"L'Usine Lê Lợi",addr:'70B Lê Lợi, Bến Nghé',area:'q1',lat:10.7738,lng:106.7006,p:[60,120],o:'07:30',cl:'22:30',t:['date','view'],f:['Wifi','Máy lạnh','Đồ ăn'],d:'Café kiêm cửa hàng thiết kế, trần cao, hợp ăn sáng muộn và gặp bạn.'},
+ {id:'nguyenhue42',name:'Chung cư 42 Nguyễn Huệ',addr:'42 Nguyễn Huệ, Bến Nghé',area:'q1',lat:10.7742,lng:106.7041,p:[40,90],o:'08:00',cl:'23:00',t:['view','vintage','late'],f:['Nhiều quán','Ban công'],d:'Cả tòa chung cư cũ thành dãy quán nhỏ, ban công nhìn xuống phố đi bộ.'},
+ {id:'cheoleo',name:'Cà phê vợt Cheo Leo',addr:'109/9 Nguyễn Thiện Thuật, Phường 2',area:'q3',lat:10.7676,lng:106.6814,p:[15,30],o:'05:30',cl:'21:00',t:['classic'],f:['Ngồi hẻm','Giá bình dân'],d:'Quán vợt lâu đời trong hẻm nhỏ, cà phê lọc vợt nấu trên bếp than.'},
+ {id:'egg',name:'Little Hanoi Egg Coffee',addr:'119 Yersin, Nguyễn Thái Bình',area:'q1',lat:10.7663,lng:106.6967,p:[40,70],o:'07:00',cl:'22:00',t:['classic','date'],f:['Wifi','Máy lạnh','Đồ ăn'],d:'Cà phê trứng kiểu Hà Nội giữa Sài Gòn, không gian ấm và nhiều gỗ.'},
+ {id:'tranquil',name:'Tranquil Books & Coffee',addr:'5 Nguyễn Thị Diệu, Phường 6',area:'q3',lat:10.7807,lng:106.6934,p:[40,70],o:'07:00',cl:'22:00',t:['books','work'],f:['Wifi','Ổ cắm','Máy lạnh'],d:'Kệ sách kín tường, đèn vàng, mọi người nói khẽ: hợp ngồi đọc cả buổi.'},
+ {id:'bosgaurus',name:'Bosgaurus Coffee',addr:'63 Xuân Thủy, Thảo Điền',area:'td',lat:10.8036,lng:106.7339,p:[55,95],o:'07:00',cl:'22:00',t:['specialty','garden','work'],f:['Wifi','Ổ cắm','Chỗ đậu ô tô'],d:'Nhà rang lớn, nhiều tầng, sân trước rộng và có cây.'},
+ {id:'snap',name:'Snap Café',addr:'32 Trần Ngọc Diện, Thảo Điền',area:'td',lat:10.8024,lng:106.7383,p:[55,110],o:'07:00',cl:'22:00',t:['family','garden'],f:['Sân chơi trẻ em','Đồ ăn','Thú cưng'],d:'Sân cỏ và khu chơi cho trẻ, cuối tuần đông gia đình.'},
+ {id:'idcafe',name:'ID Café',addr:'34D Thủ Khoa Huân, Bến Thành',area:'q1',lat:10.7738,lng:106.6971,p:[40,75],o:'08:00',cl:'23:00',t:['vintage','late','date'],f:['Wifi','Máy lạnh'],d:'Ánh đèn mờ, tranh cũ và nhạc nhẹ, hợp ngồi tối.'},
+ {id:'runningbean',name:'The Running Bean',addr:'115 Hồ Tùng Mậu, Bến Nghé',area:'q1',lat:10.7721,lng:106.7045,p:[55,100],o:'07:00',cl:'22:00',t:['work','specialty'],f:['Wifi','Ổ cắm','Máy lạnh','Đồ ăn'],d:'Bàn dài, nhiều ổ cắm, đồ ăn sáng ngon cho người làm việc tự do.'},
+ {id:'shin',name:'Shin Coffee',addr:'18 Hồ Huấn Nghiệp, Bến Nghé',area:'q1',lat:10.7741,lng:106.7058,p:[55,100],o:'07:00',cl:'22:00',t:['specialty'],f:['Wifi','Máy lạnh'],d:'Quầy pha thủ công, nhiều dòng hạt Việt Nam để chọn.'},
+ {id:'bet',name:'Cà phê bệt Công xã Paris',addr:'Công xã Paris, gần Nhà thờ Đức Bà',area:'q1',lat:10.7797,lng:106.6990,p:[15,30],o:'06:00',cl:'23:00',t:['classic','late'],f:['Ngồi vỉa hè'],d:'Ngồi bệt dưới hàng cây quanh nhà thờ, cà phê sữa đá mang tận nơi.'},
+ {id:'highlandsls',name:'Highlands Coffee Lam Sơn',addr:'7 Công trường Lam Sơn, Bến Nghé',area:'q1',lat:10.7765,lng:106.7030,p:[35,65],o:'07:00',cl:'23:00',t:['view','late'],f:['Wifi','Máy lạnh'],d:'Ngay cạnh Nhà hát Thành phố, ngồi ngắm phố Đồng Khởi lên đèn.'}];
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let mine=store.get('gq-mine',[]),saved=new Set(store.get('gq-saved',[]));
+const st={q:'',theme:null,area:'',open:false,sort:'near',me:store.get('gq-me',null),hot:null,pickFor:null};
+const all=()=>BASE.concat(mine);
+const th=id=>THEMES.find(t=>t.id===id)||THEMES[0];
+const ar=id=>AREAS.find(a=>a.id===id);
+const fold=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
+const km=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dg=(b.lng-a.lng)*r,x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const fmtKm=d=>d<1?Math.round(d*1000/10)*10+' m':d.toFixed(1).replace('.',',')+' km';
+const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const nowMin=()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()).split(':').map(Number);return(p[0]%24)*60+p[1]};
+const isOpen=c=>{const n=nowMin(),a=mins(c.o),b=mins(c.cl);return b>a?n>=a&&n<b:n>=a||n<b};
+const gq=c=>encodeURIComponent(c.name+', '+c.addr+', '+(ar(c.area)?.name||'')+', TP. Hồ Chí Minh');
+const dirUrl=c=>'https://www.google.com/maps/dir/?api=1&destination='+gq(c)+(st.me?'&origin='+st.me.lat+','+st.me.lng:'');
+const viewUrl=c=>'https://www.google.com/maps/search/?api=1&query='+gq(c);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)};
+
+let sceneN=0;
+const PAL=['#c23b5a','#3b6e8f','#d08a1f','#f7efe4','#6b4fa0','#3f7d3c','#e5402a'];
+function scene(c,v=0){const t=th(c.t[0]),has=x=>c.t.includes(x),u='s'+(++sceneN);let s=7;for(const ch of c.id+v)s=(s*31+ch.charCodeAt(0))%2147483647||7;const R=()=>(s=s*16807%2147483647)/2147483647;
+ const night=has('late'),warm=has('view')||has('date');
+ const sky=night?['#141a33','#34406b']:warm?['#f29a62','#f6d6a2']:['#9fd3ea','#e6f4fa'];
+ const defs=`<defs><linearGradient id="${u}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient><linearGradient id="${u}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient><radialGradient id="${u}g"><stop offset="0" stop-color="#ffe2a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></radialGradient><radialGradient id="${u}k" cx=".45" cy=".4"><stop offset="0" stop-color="${has('classic')?'#4a2a18':'#c08550'}"/><stop offset="1" stop-color="${has('classic')?'#24130a':'#8a5530'}"/></radialGradient><clipPath id="${u}c"><rect x="34" y="34" width="176" height="132" rx="6"/></clipPath></defs>`;
+ const wall=`<rect width="400" height="260" fill="${t.c}"/><rect width="400" height="200" fill="url(#${u}d)"/>`;
+ const floor=`<rect y="196" width="400" height="64" fill="#4a2c1e"/><rect y="196" width="400" height="5" fill="#000" opacity=".25"/>`+[40,130,220,310,400].map(x=>`<path d="M${x} 201l-${30+x/8} 59" stroke="#000" opacity=".16" stroke-width="2"/>`).join('');
+ const lamps=xs=>xs.map(x=>{const y=40+R()*28|0;return `<circle cx="${x}" cy="${y+16}" r="46" fill="url(#${u}g)"/><path d="M${x} 0V${y}" stroke="#1a0f0a" stroke-width="2"/><path d="M${x-15} ${y+15}l6-15h18l6 15z" fill="#1a0f0a"/><ellipse cx="${x}" cy="${y+15}" rx="10" ry="3" fill="#ffe6a8"/>`}).join('');
+ const plant=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${[-38,-12,14,40].map((a,i)=>`<ellipse cx="0" cy="-20" rx="8" ry="21" fill="${i%2?'#56a052':'#3f7d3c'}" transform="rotate(${a})"/>`).join('')}<path d="M-14 0h28l-4 26h-20z" fill="#c9673f"/><rect x="-15" y="-2" width="30" height="6" rx="2" fill="#a9532f"/></g>`;
+ const cup=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="1" rx="17" ry="4" fill="#0005"/><path d="M-11 -18h22l-3 18h-16z" fill="#f7efe4"/><path d="M-11 -18h6l1 18h-4z" fill="#fff"/><path d="M11 -14c9 0 9 9 0 9" stroke="#f7efe4" stroke-width="3" fill="none"/><rect x="-12" y="-21" width="24" height="4" rx="2" fill="#e5402a"/></g>`;
+ const stool=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="2" rx="24" ry="4" fill="#0004"/><path d="M-15 -23l-6 23M15 -23l6 23M-17 -10h34" stroke="#c4301b" stroke-width="5" stroke-linecap="round"/><rect x="-19" y="-31" width="38" height="8" rx="3" fill="#e5402a"/><rect x="-19" y="-31" width="38" height="3" rx="1.5" fill="#ff7a63"/></g>`;
+ const books=(x0,x1,y)=>{let x=x0,o='';while(x<x1-6){const w=6+R()*7,h=24+R()*16;o+=`<rect x="${x.toFixed(1)}" y="${(y-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${PAL[R()*PAL.length|0]}"/>`;x+=w+1.2}return o+`<rect x="${x0-6}" y="${y}" width="${x1-x0+12}" height="6" fill="#2a1810"/>`};
+ const frames=(x,y)=>`<rect x="${x}" y="${y}" width="44" height="56" fill="#d9b77a"/><rect x="${x+5}" y="${y+5}" width="34" height="46" fill="#f2e6cf"/><circle cx="${x+22}" cy="${y+24}" r="10" fill="${t.c}" opacity=".6"/><circle cx="${x+78}" cy="${y+26}" r="24" fill="#1a0f0a"/><circle cx="${x+78}" cy="${y+26}" r="7" fill="#e5402a"/><circle cx="${x+78}" cy="${y+26}" r="16" fill="none" stroke="#3a2a20" stroke-width="1.5"/>`;
+ let o='';
+ if(v===0){
+  let out=`<rect x="34" y="34" width="176" height="132" fill="url(#${u}s)"/>`;
+  if(night){out+=`<circle cx="176" cy="62" r="12" fill="#f4ecd0"/>`;for(let i=0;i<14;i++)out+=`<circle cx="${(40+R()*165).toFixed(0)}" cy="${(40+R()*60).toFixed(0)}" r="${(.8+R()*1.2).toFixed(1)}" fill="#fff" opacity=".8"/>`}
+  if(has('view')||night){let x=34;while(x<210){const w=14+R()*22,h=40+R()*72;out+=`<rect x="${x.toFixed(1)}" y="${(166-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${night?'#262d52':'#7a4a52'}"/>`;for(let i=0;i<4;i++)out+=`<rect x="${(x+3+R()*(w-8)).toFixed(1)}" y="${(170-h+R()*(h-16)).toFixed(1)}" width="3" height="4" fill="#ffd98a" opacity="${night?.95:.55}"/>`;x+=w+2}}
+  else if(has('garden')||has('family')){out+=`<rect x="106" y="90" width="8" height="70" fill="#5a3a24"/>`;for(let i=0;i<9;i++)out+=`<circle cx="${(30+i*23).toFixed(0)}" cy="${(146+R()*16).toFixed(0)}" r="${(18+R()*14).toFixed(0)}" fill="${i%2?'#3f7d3c':'#56a052'}"/>`;out+=`<circle cx="110" cy="80" r="34" fill="#3f7d3c"/><circle cx="98" cy="70" r="18" fill="#6cb866"/>`}
+  else{out+=`<rect x="34" y="58" width="176" height="108" fill="#ecdcc3"/>`;for(let r=0;r<2;r++)for(let k=0;k<4;k++){const X=46+k*42,Y=70+r*46;out+=`<rect x="${X}" y="${Y}" width="26" height="34" fill="#5a4636"/><rect x="${X-6}" y="${Y}" width="6" height="34" fill="#3f7d3c"/><rect x="${X+26}" y="${Y}" width="6" height="34" fill="#3f7d3c"/>`}out+=`<circle cx="190" cy="70" r="30" fill="#4d8f49" opacity=".9"/>`}
+  o+=wall+`<g clip-path="url(#${u}c)">${out}</g><rect x="34" y="34" width="176" height="132" rx="6" fill="none" stroke="#f7efe4" stroke-width="8"/><path d="M122 34v132M34 100h176" stroke="#f7efe4" stroke-width="5"/><rect x="26" y="166" width="192" height="8" rx="3" fill="#f7efe4"/>`;
+  if(has('books'))o+=books(244,384,88)+books(244,384,140);
+  else if(has('vintage'))o+=frames(244,48);
+  else o+=`<rect x="248" y="44" width="116" height="74" rx="4" fill="#1a0f0a"/><rect x="248" y="44" width="116" height="74" rx="4" fill="none" stroke="#8a5a3c" stroke-width="4"/>`+[60,74,88,102].map((y,i)=>`<path d="M260 ${y}h${40+R()*30}" stroke="#f7efe4" stroke-width="3" opacity=".75" stroke-linecap="round"/><path d="M${336-i%2*6} ${y}h16" stroke="#ffd98a" stroke-width="3" stroke-linecap="round"/>`).join('');
+  o+=lamps([262,336])+floor;
+  if(has('garden')||has('family')||has('specialty'))o+=plant(372,196,1.3)+plant(22,196,1.1);
+  if(has('classic')||night)o+=stool(80,236,1.2)+stool(150,244,1.05);
+  o+=`<ellipse cx="300" cy="234" rx="80" ry="9" fill="#0005"/><rect x="292" y="196" width="16" height="36" fill="#2a1810"/><rect x="222" y="186" width="156" height="12" rx="4" fill="#7a4a30"/><rect x="222" y="186" width="156" height="3" rx="1.5" fill="#a86d48"/>`+cup(268,186)+cup(330,186,.9);
+ }else if(v===1){
+  o+=`<rect width="400" height="260" fill="#7a4a30"/>`+[0,52,104,156,208].map(y=>`<rect y="${y}" width="400" height="50" fill="${y%104?'#83523a':'#744529'}"/><path d="M0 ${y+50}h400" stroke="#4a2c1e" stroke-width="2"/>`).join('')+Array.from({length:10},()=>`<path d="M${(R()*400).toFixed(0)} ${(R()*260).toFixed(0)}q30 -6 60 0" stroke="#5a3624" stroke-width="1.5" fill="none" opacity=".5"/>`).join('');
+  if(has('garden'))o+=[[40,40,30],[70,20,-20],[20,80,70]].map(([x,y,a])=>`<ellipse cx="${x}" cy="${y}" rx="14" ry="34" fill="#3f7d3c" transform="rotate(${a} ${x} ${y})"/>`).join('');
+  if(has('books'))o+=`<g transform="rotate(-14 70 70)"><rect x="10" y="30" width="120" height="84" rx="4" fill="#3b6e8f"/><rect x="16" y="36" width="108" height="72" fill="#f7efe4"/><path d="M70 36v72" stroke="#cbb9a4" stroke-width="2"/>${[48,58,68,78,88].map(y=>`<path d="M24 ${y}h38M78 ${y}h38" stroke="#9c8a78" stroke-width="2"/>`).join('')}</g>`;
+  o+=`<ellipse cx="208" cy="148" rx="96" ry="90" fill="#0004"/><ellipse cx="200" cy="140" rx="94" ry="88" fill="#efe4d6"/><ellipse cx="200" cy="140" rx="70" ry="66" fill="none" stroke="#d9cbb8" stroke-width="3"/><rect x="262" y="126" width="44" height="20" rx="10" fill="#fffaf2"/><circle cx="206" cy="146" r="66" fill="#0003"/><circle cx="200" cy="140" r="64" fill="#fffaf2"/><circle cx="200" cy="140" r="53" fill="url(#${u}k)"/>`;
+  if(has('classic'))o+=`<circle cx="200" cy="140" r="48" fill="#c9c4bc"/><circle cx="200" cy="140" r="38" fill="#a7a29a"/><circle cx="200" cy="140" r="12" fill="#8a857d"/><circle cx="196" cy="136" r="4" fill="#e6e1d9"/>`;
+  else o+=`<path d="M200 168c-30-20-38-48-17-54 8-2 14 2 17 10 3-8 9-12 17-10 21 6 13 34-17 54z" fill="#fff6ea" opacity=".93"/><path d="M200 168v-30" stroke="${has('specialty')?'#a0683a':'#c08550'}" stroke-width="3"/>`;
+  o+=`<g transform="rotate(28 120 210)"><rect x="70" y="204" width="70" height="8" rx="4" fill="#c9c4bc"/><ellipse cx="146" cy="208" rx="13" ry="9" fill="#c9c4bc"/></g>`;
+  if(has('date')||has('family')||has('work'))o+=`<path d="M300 226c10-40 70-40 84 -4c-12-8-22 6-30 0c-8 8-20 2-26 8c-10-6-20 2-28-4z" fill="#d9952f"/><path d="M318 212c8-6 14-8 22-6M340 206c8 0 14 4 20 10" stroke="#a8641c" stroke-width="3" fill="none"/>`;
+  if(night||has('view')||has('vintage')||has('garden'))o+=`<circle cx="334" cy="64" r="40" fill="#0003"/><circle cx="330" cy="60" r="38" fill="#f2ebe0" opacity=".55"/><circle cx="330" cy="60" r="30" fill="#6a3d22"/><rect x="314" y="44" width="14" height="14" rx="3" fill="#fff" opacity=".75" transform="rotate(12 321 51)"/><rect x="334" y="54" width="13" height="13" rx="3" fill="#fff" opacity=".7" transform="rotate(-18 340 60)"/><rect x="318" y="66" width="12" height="12" rx="3" fill="#fff" opacity=".6"/><path d="M350 30l14-24" stroke="${t.c}" stroke-width="6" stroke-linecap="round"/>`;
+  else o+=`<rect x="320" y="40" width="44" height="16" rx="3" fill="#e5402a" transform="rotate(20 342 48)"/><rect x="330" y="66" width="44" height="16" rx="3" fill="#f7efe4" transform="rotate(-8 352 74)"/>`;
+ }else{
+  o+=wall+`<rect y="140" width="400" height="56" fill="#000" opacity=".12"/><rect y="138" width="400" height="4" fill="#f7efe4" opacity=".5"/>`;
+  o+=`<rect x="30" y="30" width="110" height="84" fill="url(#${u}s)"/><rect x="30" y="30" width="110" height="84" fill="none" stroke="#f7efe4" stroke-width="7"/><path d="M85 30v84" stroke="#f7efe4" stroke-width="4"/>`;
+  if(has('vintage'))o+=frames(232,36);else if(has('books'))o+=books(232,384,74)+books(232,384,124);else o+=plant(360,140,1.2);
+  o+=lamps([200])+floor;
+  if(has('classic')||night){o+=`<ellipse cx="200" cy="238" rx="70" ry="8" fill="#0004"/><path d="M168 208l-6 30M232 208l6 30" stroke="#2a5470" stroke-width="5" stroke-linecap="round"/><rect x="150" y="200" width="100" height="10" rx="3" fill="#3b6e8f"/>`+cup(184,200,.9)+cup(220,200,.9)+stool(100,238,1.2)+stool(300,238,1.2)+stool(206,258,1.4)}
+  else if(has('work')||has('books')){o+=`<ellipse cx="200" cy="232" rx="150" ry="9" fill="#0004"/>`+[100,300].map(x=>`<path d="M${x} 186v44" stroke="#2a1810" stroke-width="8"/>`).join('')+[90,230,310].map(x=>`<circle cx="${x}" cy="150" r="20" fill="none" stroke="#2a1810" stroke-width="5"/><path d="M${x} 170v14" stroke="#2a1810" stroke-width="5"/>`).join('')+`<rect x="50" y="176" width="300" height="12" rx="3" fill="#8a5a3c"/><rect x="50" y="176" width="300" height="3" fill="#b07a52"/><path d="M150 176l10-40h56l-6 40z" fill="#c9c4bc"/><path d="M156 172l8-32h46l-5 32z" fill="#9fd3ea" opacity=".6"/><rect x="140" y="173" width="84" height="4" rx="2" fill="#a7a29a"/>`+cup(262,176,.9)+books(286,330,176)}
+  else{const so=has('date')?'#c23b5a':'#d9a441';o+=`<ellipse cx="170" cy="232" rx="130" ry="9" fill="#0004"/><rect x="52" y="140" width="236" height="44" rx="16" fill="${so}"/><rect x="40" y="166" width="260" height="40" rx="14" fill="${so}"/><rect x="40" y="166" width="260" height="40" rx="14" fill="#000" opacity=".12"/><rect x="70" y="150" width="60" height="30" rx="10" fill="#f7efe4" opacity=".85"/><rect x="200" y="150" width="60" height="30" rx="10" fill="#f7efe4" opacity=".7"/><path d="M60 206v18M280 206v18" stroke="#2a1810" stroke-width="6"/><ellipse cx="300" cy="244" rx="56" ry="8" fill="#0004"/><rect x="250" y="212" width="100" height="10" rx="5" fill="#7a4a30"/><path d="M270 222v18M330 222v18" stroke="#2a1810" stroke-width="5"/>`+cup(286,212,.85)+cup(318,212,.85);if(has('garden')||has('family'))o+=plant(372,196,1.4)}
+ }
+ return `<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${defs}${o}</svg>`}
+let photos=store.get('gq-photos',{});
+const savePhotos=()=>{try{localStorage.setItem('gq-photos',JSON.stringify(photos));return true}catch(e){return false}};
+const pics=c=>(c.img||[]).map(src=>({src,own:false})).concat((photos[c.id]||[]).map((src,i)=>({src,own:true,i})));
+const cover=(c,v=0)=>{const p=pics(c)[0];return p?`<img src="${esc(p.src)}" alt="Ảnh ${esc(c.name)}" loading="lazy">`:scene(c,v)};
+async function shrink(file){const url=URL.createObjectURL(file);try{const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});const k=Math.min(1,900/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',.72)}finally{URL.revokeObjectURL(url)}}
+async function addPhotos(id,files){let n=0;for(const f of [...files].slice(0,6)){if(!f.type.startsWith('image/'))continue;let d;try{d=await shrink(f)}catch(e){toast('Không đọc được ảnh '+f.name);continue}
+ (photos[id]=photos[id]||[]).push(d);if(!savePhotos()){photos[id].pop();toast('Bộ nhớ trình duyệt đã đầy, không lưu thêm ảnh được');break}n++}
+ if(n)toast('Đã thêm '+n+' ảnh');render();if($('#dlg').open&&st.dlg===id)openDlg(id)}
+function gallery(c){const ps=pics(c);const sl=ps.map(p=>({h:`<img src="${esc(p.src)}" alt="Ảnh ${esc(c.name)}">`,cap:p.own?'Ảnh bạn thêm':'Ảnh quán',own:p.own,i:p.i})).concat(['Không gian','Đồ uống','Góc ngồi'].map((n,v)=>({h:scene(c,v),cap:n+' · ảnh minh họa'})));
+ $('#dGal').innerHTML=`<div class="rail" id="gRail" tabindex="0" aria-label="Ảnh ${esc(c.name)}">${sl.map((x,k)=>`<div class="slide">${x.h}<span class="cap">${k+1}/${sl.length} · ${esc(x.cap)}${x.own?` <button type="button" data-delimg="${esc(c.id)}|${x.i}">Xóa ảnh</button>`:''}</span></div>`).join('')}</div><div class="arrows"><button type="button" data-rail="-1" aria-label="Ảnh trước">‹</button><button type="button" data-rail="1" aria-label="Ảnh sau">›</button></div>`;
+ $('#dDots').innerHTML=sl.map((x,k)=>`<button type="button" data-slide="${k}" aria-label="Xem ảnh ${k+1}" aria-current="${k===0}">${x.h}</button>`).join('');
+ const r=$('#gRail');r.addEventListener('scroll',()=>{const k=Math.round(r.scrollLeft/r.clientWidth);document.querySelectorAll('#dDots button').forEach((b,j)=>b.setAttribute('aria-current',j===k))},{passive:true})}
+const SLOTS=[[5,10,'Buổi sáng: phin nóng và cà phê rang xay',['classic','specialty']],[10,14,'Buổi trưa: chỗ mát, yên tĩnh để làm việc',['work','books','garden']],[14,17,'Buổi chiều: ngồi lâu, đọc sách, sân vườn',['books','work','garden','vintage']],[17,21,'Buổi tối: view đẹp, hẹn hò',['view','date','vintage']]];
+const slot=()=>{const h=Math.floor(nowMin()/60);return SLOTS.find(x=>h>=x[0]&&h<x[1])||[21,5,'Đêm muộn: những quán còn mở',['late']]};
+const PICKS=['workshop','cheoleo','tranquil','bosgaurus','cong','lusine','nguyenhue42','egg'];
+function sgCard(c,why){const op=isOpen(c),d=st.me?km(st.me,c):null,n=pics(c).length;
+ return `<article class="sg"><button class="sgimg" type="button" data-open="${esc(c.id)}" aria-label="Xem ảnh ${esc(c.name)}">${cover(c)}<span class="pc">${n?n+' ảnh':'Minh họa'}</span></button><div class="sgb"><span class="why">${esc(why)}</span><h3>${esc(c.name)}</h3><div class="meta" style="margin:0">${esc(ar(c.area)?.name||'')}</div><div class="facts"><span class="${op?'open':'closed'}">${op?'Đang mở':'Đã đóng'}</span><span class="price">${esc(c.p[0])}k–${esc(c.p[1])}k</span>${d!=null?`<span class="dist">${fmtKm(d)}</span>`:''}</div><div class="acts"><a class="btn red" href="${dirUrl(c)}" target="_blank" rel="noopener">Chỉ đường</a><button class="btn save" type="button" data-save="${esc(c.id)}" aria-pressed="${saved.has(c.id)}">${saved.has(c.id)?'Đã lưu':'Lưu'}</button></div></div></article>`}
+function renderSg(){const mode=st.sg||'now',A=all(),rail=$('#sgRail'),keep=rail.scrollLeft;let items=[],why='';
+ document.querySelectorAll('#sgTabs [data-sg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sg===mode));
+ if(mode==='now'){const sl=slot();why=sl[2]+' (theo giờ Sài Gòn).';items=A.map(c=>{const m=c.t.filter(x=>sl[3].includes(x));return{c,sc:m.length*3+(isOpen(c)?2:-6)-(st.me?km(st.me,c)*.3:0),why:m.length?th(m[0]).name:'Đang mở'}}).filter(x=>x.sc>0)}
+ else if(mode==='near'){if(!st.me){$('#sgWhy').textContent='Cho biết vị trí để xem quán đang mở gần bạn nhất.';rail.innerHTML='<div class="sgempty">Chưa có vị trí của bạn.<button class="btn red" type="button" data-near="1">Quán gần tôi</button><button class="btn" type="button" data-pick="1">Chọn khu vực</button></div>';return}
+  why='Quán đang mở gần '+st.me.label+'.';items=A.filter(isOpen).map(c=>{const d=km(st.me,c);return{c,sc:-d,why:'Cách bạn '+fmtKm(d)}})}
+ else{const cnt={};A.filter(c=>saved.has(c.id)).forEach(c=>c.t.forEach(x=>cnt[x]=(cnt[x]||0)+1));const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+  if(!top.length){why='Bạn chưa lưu quán nào, đây là những quán đáng thử nhất.';items=PICKS.map((id,i)=>({c:A.find(x=>x.id===id),sc:-i,why:'Nên thử một lần'})).filter(x=>x.c)}
+  else{why='Dựa trên gu của bạn: '+top.slice(0,2).map(x=>th(x).name.toLowerCase()).join(', ')+'.';items=A.filter(c=>!saved.has(c.id)).map(c=>{const m=c.t.filter(x=>cnt[x]);return{c,sc:m.reduce((a,x)=>a+cnt[x],0)+(isOpen(c)?.5:0),why:m.length?'Giống quán bạn lưu: '+th(m[0]).name.toLowerCase():''}}).filter(x=>x.sc>=1)}}
+ items.sort((a,b)=>b.sc-a.sc);items=items.slice(0,8);
+ $('#sgWhy').textContent=why;
+ rail.innerHTML=items.length?items.map(x=>sgCard(x.c,x.why)).join(''):'<div class="sgempty">Chưa có gợi ý phù hợp lúc này. Thử mục “Hợp gu đã lưu”.</div>';rail.scrollLeft=keep}
+function themeIcon(t){return `<svg viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="12" fill="${t.c}"/><path d="${t.ic}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+
+function filtered(){const q=fold(st.q.trim());let r=all().filter(c=>(!q||fold(c.name+' '+c.addr+' '+(ar(c.area)?.name||'')+' '+c.t.map(x=>th(x).name).join(' ')).includes(q))&&(!st.theme||c.t.includes(st.theme))&&(!st.area||c.area===st.area)&&(!st.open||isOpen(c)));
+ r.forEach(c=>c.km=st.me?km(st.me,c):null);
+ if(st.sort==='near'&&st.me)r.sort((a,b)=>a.km-b.km);else if(st.sort==='cheap')r.sort((a,b)=>a.p[0]-b.p[0]);else r.sort((a,b)=>a.name.localeCompare(b.name,'vi'));return r}
+
+function card(c,i){const op=isOpen(c),sv=saved.has(c.id);
+ return `<article class="cafe${st.hot===c.id?' hot':''}" data-id="${esc(c.id)}"><button class="thumb" type="button" data-open="${esc(c.id)}" aria-label="Xem ${esc(c.name)}">${cover(c)}</button><div>
+ <h3><button type="button" data-open="${esc(c.id)}">${i!=null?(i+1)+'. ':''}${esc(c.name)}</button></h3>
+ <div class="meta">${esc(c.addr)}, ${esc(ar(c.area)?.name||'')}</div>
+ <div class="facts"><span class="${op?'open':'closed'}">${op?'Đang mở':'Đã đóng'}</span><span>${esc(c.o)}–${esc(c.cl)}</span><span class="price">${esc(c.p[0])}k–${esc(c.p[1])}k</span>${c.km!=null?`<span class="dist">${fmtKm(c.km)}</span>`:''}</div>
+ <div class="tags">${c.t.map(x=>`<span class="tag">${esc(th(x).name)}</span>`).join('')}${c.mine?'<span class="tag">Bạn thêm</span>':''}</div>
+ <div class="acts"><a class="btn red" href="${dirUrl(c)}" target="_blank" rel="noopener">Chỉ đường</a><button class="btn save" type="button" data-save="${esc(c.id)}" aria-pressed="${sv}">${sv?'Đã lưu':'Lưu'}</button><button class="btn" type="button" data-fly="${esc(c.id)}">Xem trên bản đồ</button></div></div></article>`}
+
+let map=null,layer=null,meMk=null,markers={};
+function render(){const r=filtered();
+ $('#count').textContent=r.length+' quán'+(st.theme?' · '+th(st.theme).name:'');
+ $('#list').innerHTML=r.length?r.map((c,i)=>card(c,i)).join(''):`<div class="empty">Không có quán khớp bộ lọc.<br><button class="btn" type="button" id="reset" style="margin-top:12px">Xóa bộ lọc</button></div>`;
+ $('#chips').innerHTML=[`<button class="chip" type="button" data-theme="" aria-pressed="${!st.theme}">Tất cả <i>${all().length}</i></button>`].concat(THEMES.map(t=>`<button class="chip" type="button" data-theme="${t.id}" aria-pressed="${st.theme===t.id}">${t.name} <i>${all().filter(c=>c.t.includes(t.id)).length}</i></button>`)).join('');
+ const sl=all().filter(c=>saved.has(c.id));$('#savedN').textContent=sl.length;
+ sl.forEach(c=>c.km=st.me?km(st.me,c):null);
+ $('#savedList').innerHTML=sl.length?sl.map(c=>card(c)).join(''):'<div class="empty">Chưa lưu quán nào.</div>';
+ $('#locText').innerHTML=st.me?`Vị trí của bạn: <b>${esc(st.me.label)}</b>. Quán được xếp theo khoảng cách.`:'Chưa có vị trí của bạn. Bấm “Quán gần tôi” hoặc chọn khu vực.';
+ renderSg();if(map)drawPins(r)}
+
+function drawPins(r){layer.clearLayers();markers={};const pts=[];
+ r.forEach((c,i)=>{const m=L.marker([c.lat,c.lng],{icon:L.divIcon({className:'',html:`<div class="pin${c.mine?' mine':''}${st.hot===c.id?' on':''}"><span>${i+1}</span></div>`,iconSize:[34,34],iconAnchor:[17,34],popupAnchor:[0,-30]}),title:c.name,keyboard:true});
+  m.bindPopup(`<div class="pop"><b>${esc(c.name)}</b>${esc(c.addr)}<br>${esc(c.p[0])}k–${esc(c.p[1])}k · ${isOpen(c)?'Đang mở':'Đã đóng'}${c.km!=null?' · '+fmtKm(c.km):''}<br><a href="${dirUrl(c)}" target="_blank" rel="noopener">Chỉ đường Google Maps</a> · <a href="#quan-${esc(c.id)}">Chi tiết</a></div>`);
+  m.on('click',()=>hot(c.id,false));m.addTo(layer);markers[c.id]=m;pts.push([c.lat,c.lng])});
+ if(meMk){meMk.remove();meMk=null}
+ if(st.me){meMk=L.marker([st.me.lat,st.me.lng],{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[20,20],iconAnchor:[10,10]}),title:'Bạn ở đây',zIndexOffset:1000}).addTo(map);pts.push([st.me.lat,st.me.lng])}
+ if(pts.length&&!drawPins.lock)map.fitBounds(pts,{padding:[40,40],maxZoom:16})}
+
+function hot(id,fly){st.hot=id;document.querySelectorAll('.cafe').forEach(e=>e.classList.toggle('hot',e.dataset.id===id));
+ Object.entries(markers).forEach(([k,m])=>m.getElement()?.firstChild?.classList.toggle('on',k===id));
+ const c=all().find(x=>x.id===id);if(!c)return;
+ if(fly&&map){map.flyTo([c.lat,c.lng],17,{duration:.6});markers[id]?.openPopup();if(innerWidth<=860)$('.mapbox').scrollIntoView({block:'start'})}
+ else document.querySelector(`#list .cafe[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({block:'nearest'})}
+
+function openDlg(id){const c=all().find(x=>x.id===id);if(!c)return;c.km=st.me?km(st.me,c):null;
+ st.dlg=id;gallery(c);
+ $('#dBody').innerHTML=`<h2 id="dName">${esc(c.name)}</h2><p>${esc(c.d||'Quán do bạn thêm.')}</p>
+ <dl class="kv"><dt>Địa chỉ</dt><dd>${esc(c.addr)}, ${esc(ar(c.area)?.name||'')}</dd><dt>Giờ mở</dt><dd>${esc(c.o)}–${esc(c.cl)} · <span class="${isOpen(c)?'open':'closed'}">${isOpen(c)?'Đang mở':'Đã đóng'}</span></dd><dt>Giá</dt><dd>${esc(c.p[0])}.000–${esc(c.p[1])}.000 đ một ly</dd>${c.km!=null?`<dt>Cách bạn</dt><dd>${fmtKm(c.km)} (đường chim bay)</dd>`:''}<dt>Chủ đề</dt><dd>${c.t.map(x=>esc(th(x).name)).join(', ')}</dd>${c.f?.length?`<dt>Tiện ích</dt><dd>${c.f.map(esc).join(' · ')}</dd>`:''}</dl>
+ <div class="acts"><a class="btn red big" href="${dirUrl(c)}" target="_blank" rel="noopener">Chỉ đường bằng Google Maps</a><a class="btn big" href="${viewUrl(c)}" target="_blank" rel="noopener">Mở trên Google Maps</a><label class="btn big upl">Thêm ảnh của bạn<input type="file" accept="image/*" multiple data-up="${esc(c.id)}" aria-label="Thêm ảnh cho ${esc(c.name)}"></label><button class="btn big" type="button" data-copy="${esc(c.id)}">Sao chép địa chỉ</button><button class="btn big save" type="button" data-save="${esc(c.id)}" aria-pressed="${saved.has(c.id)}">${saved.has(c.id)?'Đã lưu':'Lưu quán'}</button>${c.mine?`<button class="btn big" type="button" data-del="${esc(c.id)}">Xóa quán</button>`:''}</div>`;
+ const d=$('#dlg');if(!d.open)d.showModal()}
+
+function setMe(lat,lng,label){st.me={lat,lng,label};store.set('gq-me',st.me);st.sort='near';$('#sort').value='near';$('#picker').classList.remove('on');render()}
+
+function near(){const fb=()=>{$('#picker').classList.add('on');toast('Không lấy được vị trí. Chọn khu vực hoặc chạm lên bản đồ.');st.pickFor='me'};
+ if(!navigator.geolocation)return fb();toast('Đang xác định vị trí…');
+ try{navigator.geolocation.getCurrentPosition(p=>{setMe(p.coords.latitude,p.coords.longitude,'vị trí hiện tại');toast('Đã tìm thấy bạn')},fb,{enableHighAccuracy:true,timeout:8000,maximumAge:60000})}catch(e){fb()}}
+
+function initMap(){if(!window.L){$('#mapNote').textContent='Không tải được bản đồ. Danh sách và nút chỉ đường vẫn dùng được.';return}
+ map=L.map('map',{zoomControl:true,attributionControl:true}).setView([10.785,106.70],13);
+ map.createPane('base').style.zIndex=150;
+ const base=L.layerGroup().addTo(map);
+ const river=[[10.840,106.745],[10.828,106.722],[10.815,106.717],[10.803,106.716],[10.792,106.712],[10.783,106.707],[10.775,106.708],[10.768,106.711],[10.764,106.717],[10.767,106.727],[10.776,106.735],[10.789,106.742],[10.796,106.752],[10.785,106.764],[10.765,106.766],[10.745,106.760]];
+ L.polyline(river,{pane:'base',color:'#8fb8cc',weight:16,opacity:.7,lineCap:'round',interactive:false}).addTo(base);
+ L.polyline([[10.768,106.706],[10.760,106.697],[10.752,106.685],[10.749,106.670],[10.746,106.652]],{pane:'base',color:'#8fb8cc',weight:7,opacity:.6,interactive:false}).addTo(base);
+ L.polyline([[10.792,106.712],[10.795,106.700],[10.792,106.688],[10.795,106.675]],{pane:'base',color:'#8fb8cc',weight:6,opacity:.6,interactive:false}).addTo(base);
+ AREAS.forEach(a=>L.marker([a.lat,a.lng],{pane:'base',interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<div class="lbl">${esc(a.name)}</div>`,iconSize:[140,18],iconAnchor:[70,9]})}).addTo(base));
+ let fails=0,oks=0;
+ const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
+ tiles.on('tileerror',()=>{fails++;if(!oks&&fails>3)$('#mapNote').textContent='Bản đồ nền tối giản (mạng chặn ô bản đồ). Bấm “Chỉ đường” để mở Google Maps.'});
+ tiles.on('tileload',()=>{oks++;$('#mapNote').style.display='none'});
+ tiles.addTo(map);$('#mapNote').textContent='Bấm vào ghim để xem quán.';
+ layer=L.layerGroup().addTo(map);
+ map.on('click',e=>{if(!st.pickFor)return;const{lat,lng}=e.latlng;
+  if(st.pickFor==='me'){setMe(lat,lng,'điểm bạn chọn trên bản đồ');toast('Đã đặt vị trí của bạn')}
+  else{st.newPt={lat,lng};$('#fPt').textContent='Đã chọn: '+lat.toFixed(5)+', '+lng.toFixed(5);toast('Đã chọn vị trí quán');$('#them-quan').scrollIntoView()}
+  st.pickFor=null;$('#map').style.cursor=''});
+ render()}
+
+// controls
+$('#area').innerHTML='<option value="">Tất cả khu vực</option>'+AREAS.map(a=>`<option value="${a.id}">${a.name}</option>`).join('');
+$('#fArea').innerHTML=AREAS.map(a=>`<option value="${a.id}">${a.name}</option>`).join('');
+$('#fTheme').innerHTML=THEMES.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
+$('#picker').innerHTML=AREAS.map(a=>`<button type="button" data-me="${a.id}">${a.name}</button>`).join('')+'<button type="button" data-me="map">Chạm lên bản đồ</button>';
+$('#themes').innerHTML=THEMES.map(t=>`<button class="theme" type="button" data-theme="${t.id}">${themeIcon(t)}<div><b>${t.name}</b><span>${all().filter(c=>c.t.includes(t.id)).length} quán</span></div></button>`).join('');
+$('#areas').innerHTML=AREAS.map(a=>`<button type="button" data-goarea="${a.id}">${a.name}</button>`).join('');
+let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=e.target.value;render()},120)});
+$('#searchForm').addEventListener('submit',e=>{e.preventDefault();st.q=$('#q').value;render()});
+$('#nearBtn').addEventListener('click',near);
+$('#pickBtn').addEventListener('click',()=>$('#picker').classList.toggle('on'));
+$('#openTog').addEventListener('click',e=>{st.open=!st.open;e.currentTarget.setAttribute('aria-pressed',st.open);render()});
+$('#area').addEventListener('change',e=>{st.area=e.target.value;render()});
+$('#sort').addEventListener('change',e=>{st.sort=e.target.value;if(st.sort==='near'&&!st.me)toast('Chọn vị trí để xếp theo khoảng cách');render()});
+$('#dClose').addEventListener('click',()=>$('#dlg').close());
+$('#dlg').addEventListener('close',()=>{if(location.hash.startsWith('#quan-'))history.replaceState(null,'',location.pathname+location.search+'#kham-pha')});
+$('#dlg').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-open]');if(!b)return;const D=b.dataset;
+ if(D.open){openDlg(D.open)}
+ else if(D.save){saved.has(D.save)?saved.delete(D.save):saved.add(D.save);store.set('gq-saved',[...saved]);toast(saved.has(D.save)?'Đã lưu quán':'Đã bỏ lưu');render();if($('#dlg').open)openDlg(D.save)}
+ else if(D.fly){hot(D.fly,true)}
+ else if(D.theme!==undefined){st.theme=D.theme&&st.theme!==D.theme?D.theme:null;render();if(b.classList.contains('theme'))$('#kham-pha').scrollIntoView()}
+ else if(D.goarea){const a=ar(D.goarea);st.area='';$('#area').value='';setMe(a.lat,a.lng,'trung tâm '+a.name);$('#kham-pha').scrollIntoView()}
+ else if(D.me){if(D.me==='map'){st.pickFor='me';$('#map').style.cursor='crosshair';toast('Chạm lên bản đồ để đặt vị trí');if(innerWidth<=860)$('.mapbox').scrollIntoView()}else{const a=ar(D.me);setMe(a.lat,a.lng,'trung tâm '+a.name)}}
+ else if(D.copy){const c=all().find(x=>x.id===D.copy);const t=c.name+', '+c.addr+', '+(ar(c.area)?.name||'')+', TP. Hồ Chí Minh';navigator.clipboard?.writeText(t).then(()=>toast('Đã sao chép địa chỉ'),()=>toast(t))}
+ else if(D.sg){st.sg=D.sg;$('#sgRail').scrollLeft=0;renderSg()}
+ else if(D.rail){const r=b.closest('.sgband,.gal').querySelector('.rail');r.scrollBy({left:(+D.rail)*r.clientWidth*(r.id==='gRail'?1:.85),behavior:'smooth'})}
+ else if(D.slide){const r=$('#gRail');r.scrollTo({left:+D.slide*r.clientWidth,behavior:'smooth'})}
+ else if(D.delimg){const[id,k]=D.delimg.split('|');(photos[id]||[]).splice(+k,1);if(!photos[id]?.length)delete photos[id];savePhotos();toast('Đã xóa ảnh');render();openDlg(id)}
+ else if(D.near){near()}
+ else if(D.pick){$('#picker').classList.add('on');$('#locBox').scrollIntoView({block:'center'})}
+ else if(D.del){delete photos[D.del];savePhotos();mine=mine.filter(x=>x.id!==D.del);store.set('gq-mine',mine);saved.delete(D.del);store.set('gq-saved',[...saved]);$('#dlg').close();toast('Đã xóa quán');render()}
+ else if(b.id==='reset'){st.q='';st.theme=null;st.area='';st.open=false;$('#q').value='';$('#area').value='';$('#openTog').setAttribute('aria-pressed','false');render()}});
+$('#fPick').addEventListener('click',()=>{st.pickFor='new';$('#map').style.cursor='crosshair';$('.mapbox').scrollIntoView({block:'center'});toast('Chạm vào vị trí quán trên bản đồ')});
+$('#addForm').addEventListener('submit',e=>{e.preventDefault();const a=ar($('#fArea').value),lo=+$('#fLo').value||30,hi=Math.max(lo,+$('#fHi').value||lo);
+ const pt=st.newPt||{lat:a.lat+(Math.random()-.5)*.004,lng:a.lng+(Math.random()-.5)*.004};
+ const c={id:'u'+Date.now().toString(36),name:$('#fName').value.trim(),addr:$('#fAddr').value.trim(),area:a.id,lat:pt.lat,lng:pt.lng,p:[lo,hi],o:$('#fOpen').value||'07:00',cl:$('#fClose').value||'22:00',t:[$('#fTheme').value],f:[],mine:true};
+ if(!c.name||!c.addr){$('#fMsg').textContent='Cần tên quán và địa chỉ.';return}
+ mine.push(c);store.set('gq-mine',mine);const fl=$('#fImg').files;if(fl.length)addPhotos(c.id,[...fl]);st.newPt=null;e.target.reset();$('#fPt').textContent='Chưa chọn vị trí, sẽ dùng tâm khu vực.';$('#fMsg').textContent='Đã thêm “'+c.name+'” vào bản đồ.';render();hot(c.id,true)});
+document.addEventListener('change',e=>{const id=e.target.dataset?.up;if(id&&e.target.files.length){addPhotos(id,e.target.files);e.target.value=''}});
+document.addEventListener('keydown',e=>{const r=e.target.closest?.('.rail');if(!r||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();r.scrollBy({left:(e.key==='ArrowRight'?1:-1)*r.clientWidth*.85,behavior:'smooth'})});
+const route=()=>{const h=location.hash;if(h.startsWith('#quan-'))openDlg(h.slice(6))};
+addEventListener('hashchange',route);
+render();initMap();route();
+setInterval(render,5*60*1000);
+}
+</script>
+</body>
+</html>
