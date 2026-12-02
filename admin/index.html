@@ -167,6 +167,15 @@ dialog::backdrop{background:#140b07a6}
           <label class="f">Chuyện về quán<textarea id="story" maxlength="5000" placeholder="Viết vài đoạn về không gian, cảm giác khi ngồi ở quán. Cách đoạn bằng một dòng trống."></textarea></label>
         </fieldset>
 
+        <fieldset><legend>Xếp hạng Top 10 trên trang chủ</legend>
+          <p style="margin:0;font-size:14px;color:var(--mute)">Nhập hạng từ 1 đến 10 để ghim quán vào bảng; để trống nếu không xếp. Hai bảng "Được quan tâm" và "Xu hướng" tự lấp chỗ trống bằng lượt xem thật trên web. Bảng "Nên thử" chỉ gồm quán bạn chọn. <b id="v30"></b></p>
+          <div class="g4" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+            <label class="f">Được quan tâm<input id="ri" type="number" min="1" max="10" placeholder="Trống"></label>
+            <label class="f">Xu hướng<input id="rt" type="number" min="1" max="10" placeholder="Trống"></label>
+            <label class="f">Nên thử<input id="rn" type="number" min="1" max="10" placeholder="Trống"></label>
+          </div>
+        </fieldset>
+
         <fieldset><legend>Ảnh quán</legend>
           <label class="drop" id="drop"><b>Kéo ảnh vào đây hoặc bấm để chọn</b><span>Ảnh đầu tiên là ảnh bìa. Ảnh được tự thu nhỏ trước khi tải lên.</span><input type="file" id="files" accept="image/*" multiple></label>
           <p id="upMsg" style="margin:0;font-size:14px;color:var(--mute)" aria-live="polite"></p>
@@ -191,7 +200,7 @@ dialog::backdrop{background:#140b07a6}
 <script>
 {
 const AREAS=[['q1','Quận 1'],['q3','Quận 3'],['td','Thảo Điền'],['bt','Bình Thạnh'],['pn','Phú Nhuận'],['q5','Quận 5'],['q7','Quận 7'],['q10','Quận 10'],['gv','Gò Vấp'],['tb','Tân Bình'],['tp','Tân Phú'],['q2','Thủ Đức'],['q4','Quận 4']];
-const THEMES=[['work','Làm việc yên tĩnh'],['vintage','Vintage, hoài niệm'],['garden','Sân vườn xanh'],['view','View đẹp, sân thượng'],['books','Cà phê sách'],['classic','Phin truyền thống'],['specialty','Specialty, rang xay'],['date','Hẹn hò'],['late','Mở khuya'],['family','Gia đình, trẻ em']];
+const THEMES=[['work','Học tập, làm việc'],['quiet','Yên tĩnh'],['photo','Sống ảo, chụp ảnh'],['vintage','Vintage, hoài niệm'],['garden','Sân vườn xanh'],['view','View đẹp, sân thượng'],['books','Cà phê sách'],['classic','Phin truyền thống'],['specialty','Specialty, rang xay'],['date','Hẹn hò'],['late','Mở khuya'],['family','Gia đình, trẻ em']];
 const IDEAL=['Làm việc','Học bài','Cắm máy ngồi lâu','Hẹn hò','Gặp bạn bè','Chụp ảnh','Đọc sách','Đi một mình','Đi cùng gia đình','Mang thú cưng'];
 const FEAT=['Wifi','Ổ cắm','Máy lạnh','Ngoài trời','Sân thượng','Ban công','Sân vườn','Chỗ đậu ô tô','Khu hút thuốc','Thân thiện thú cưng','Có đồ ăn','Mang đi'];
 const $=s=>document.querySelector(s);
@@ -214,7 +223,7 @@ async function start(){try{list=await api('GET','/api/admin/cafes')}catch(e){if(
 
 function renderList(){const q=fold($('#q').value.trim());const r=list.filter(c=>!q||fold(c.name+' '+c.addr+' '+c.id).includes(q));
  $('#count').textContent=list.length+' quán'+(q?' · '+r.length+' khớp':'')+' · '+list.filter(c=>!c.published).length+' đang ẩn';
- $('#items').innerHTML=r.length?r.map(c=>{const p=c.photos?.[0];return `<button class="it" type="button" data-id="${esc(c.id)}" aria-current="${cur&&cur.id===c.id&&!isNew}"><span class="th" style="${p?`background-image:url('/img/${esc(p.id)}?s=t')`:''}">${p?'':'Chưa ảnh'}</span><span><b>${esc(c.name)}</b><span>${esc(AREAS.find(a=>a[0]===c.area)?.[1]||c.area)} · ${c.photos?.length||0} ảnh${c.published?'':' · <span class="draft">Đang ẩn</span>'}</span></span></button>`}).join(''):'<div class="empty">Chưa có quán nào.</div>';
+ $('#items').innerHTML=r.length?r.map(c=>{const p=c.photos?.[0];return `<button class="it" type="button" data-id="${esc(c.id)}" aria-current="${cur&&cur.id===c.id&&!isNew}"><span class="th" style="${p?`background-image:url('/img/${esc(p.id)}?s=t')`:''}">${p?'':'Chưa ảnh'}</span><span><b>${esc(c.name)}</b><span>${esc(AREAS.find(a=>a[0]===c.area)?.[1]||c.area)} · ${c.photos?.length||0} ảnh · ${c.views30||0} lượt xem${c.rn?' · Nên thử #'+c.rn:''}${c.published?'':' · <span class="draft">Đang ẩn</span>'}</span></span></button>`}).join(''):'<div class="empty">Chưa có quán nào.</div>';
  $('#seedBanner').hidden=list.length>0}
 
 function chips(box,opts,sel,name){const all=[...new Set(opts.concat(sel))];$(box).innerHTML=all.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return `<label><input type="checkbox" name="${name}" value="${esc(v)}"${sel.includes(v)?' checked':''}>${esc(l)}</label>`}).join('')}
@@ -222,12 +231,12 @@ const checked=name=>[...document.querySelectorAll(`input[name="${name}"]:checked
 
 function fill(c){cur=c;$('#name').value=c.name||'';$('#cid').value=c.id||'';$('#cidEx').textContent=c.id||'ma-quan';$('#addr').value=c.addr||'';$('#area').value=c.area||'q1';$('#d').value=c.d||'';
  $('#lat').value=c.lat??'';$('#lng').value=c.lng??'';$('#pid').value=c.pid||'';$('#o').value=c.o||'07:00';$('#cl').value=c.cl||'22:00';$('#plo').value=c.p?.[0]??35;$('#phi').value=c.p?.[1]??65;
- $('#park').value=c.park||'';$('#drink').value=c.drink||'';$('#ig').value=c.ig?'@'+c.ig:'';$('#fb').value=c.fb||'';$('#story').value=c.story||'';$('#pub').checked=c.published!==false;
+ $('#park').value=c.park||'';$('#drink').value=c.drink||'';$('#ig').value=c.ig?'@'+c.ig:'';$('#fb').value=c.fb||'';['ri','rt','rn'].forEach(k=>$('#'+k).value=c[k]||'');$('#v30').textContent=isNew?'':'Lượt xem 30 ngày qua: '+(c.views30||0)+'.';$('#story').value=c.story||'';$('#pub').checked=c.published!==false;
  chips('#themes',THEMES,c.t||[],'t');chips('#ideal',IDEAL,c.ideal||[],'ideal');chips('#feat',FEAT,c.f||[],'f');
  $('#cid').readOnly=!isNew;$('#edTitle').textContent=isNew?'Thêm quán':c.name;$('#delBtn').hidden=isNew;$('#viewBtn').hidden=isNew;$('#viewBtn').href='/#quan-'+(c.id||'');
  $('#lookRes').innerHTML='';$('#gmLink').value='';renderPhotos();setPin();dirty=false;$('#msg').textContent=isNew?'Quán mới, chưa lưu.':'Đã lưu.'}
 function read(){return{name:$('#name').value.trim(),addr:$('#addr').value.trim(),area:$('#area').value,d:$('#d').value.trim(),lat:parseFloat($('#lat').value),lng:parseFloat($('#lng').value),pid:$('#pid').value.trim(),
- o:$('#o').value,cl:$('#cl').value,p:[+$('#plo').value||0,+$('#phi').value||0],t:checked('t'),ideal:checked('ideal'),f:checked('f'),park:$('#park').value.trim(),drink:$('#drink').value.trim(),ig:$('#ig').value.trim().replace(/^@/,''),fb:$('#fb').value.trim(),story:$('#story').value.trim(),published:$('#pub').checked,sort:cur?.sort??list.length}}
+ o:$('#o').value,cl:$('#cl').value,p:[+$('#plo').value||0,+$('#phi').value||0],t:checked('t'),ideal:checked('ideal'),f:checked('f'),park:$('#park').value.trim(),drink:$('#drink').value.trim(),ig:$('#ig').value.trim().replace(/^@/,''),fb:$('#fb').value.trim(),ri:+$('#ri').value||0,rt:+$('#rt').value||0,rn:+$('#rn').value||0,story:$('#story').value.trim(),published:$('#pub').checked,sort:cur?.sort??list.length}}
 function blank(){isNew=true;idTouched=false;fill({published:true,t:[],photos:[]});setMain(false)}
 function edit(c){isNew=false;fill(c);history.replaceState(null,'','#'+c.id);setMain(true);renderList()}
 function setMain(on){$('#app').classList.toggle('editing',on)}
@@ -251,7 +260,7 @@ async function save(){const d=read();let id=isNew?$('#cid').value.trim():cur.id;
  if(!$('#ed').reportValidity())return null;
  if(isNew&&list.some(c=>c.id===id)){toast('Mã quán đã có, hãy đổi mã khác.');$('#cid').focus();return null}
  $('#saveBtn').disabled=true;$('#msg').textContent='Đang lưu…';
- try{const r=await api('PUT','/api/admin/cafes/'+encodeURIComponent(id),d);const c={...r.data,id,published:d.published,sort:d.sort,photos:cur?.photos||[]};
+ try{const r=await api('PUT','/api/admin/cafes/'+encodeURIComponent(id),d);const c={...r.data,id,published:d.published,sort:d.sort,views30:cur?.views30||0,photos:cur?.photos||[]};
   const i=list.findIndex(x=>x.id===id);i<0?list.push(c):list[i]=c;isNew=false;fill(c);edit(c);toast('Đã lưu quán');return c}
  catch(e){$('#msg').textContent=e.message;toast(e.message);return null}finally{$('#saveBtn').disabled=false}}
 
