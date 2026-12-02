@@ -22,6 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@700&text=C%C3%A0%20Ph%C3%AA%20G%E1%BA%A7n%20%C4%90%C3%A2y&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="leaflet.css">
 <style>
 /* VOICE everyday city guide: warm, quick, practical
@@ -44,7 +45,8 @@ header.top{background:color-mix(in srgb,var(--esp) 88%,transparent);backdrop-fil
 header.top .wrap{display:flex;align-items:center;gap:16px;height:64px}
 .logo{flex:none;display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:20px;letter-spacing:-.02em;white-space:nowrap}
 .logo img{border-radius:10px;flex:none}
-.logo small{font-weight:500;font-size:13px;opacity:.7}
+.logo .lt{display:flex;flex-direction:column;line-height:1.1}.logo .lt b{font-family:"Mali","Be Vietnam Pro",sans-serif;font-weight:700;letter-spacing:0}
+.logo .lt small{display:block!important;font-weight:500;font-size:12px;opacity:.7;letter-spacing:0;margin-top:1px}
 nav.main{margin-left:auto;display:flex;gap:4px;overflow-x:auto}
 nav.main a{text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:500;font-size:15px;white-space:nowrap}
 nav.main a:hover{background:var(--esp2)}
@@ -353,7 +355,7 @@ nav.main a[aria-current=page]{background:var(--acc);color:var(--bg)}
 <header class="top"><div class="wrap"><div class="hdr">
   <a class="logo" href="/" data-link aria-label="Cà Phê Gần Đây – trang chủ">
     <img src="/logo-192.png" width="36" height="36" alt="" decoding="async">
-    Cà Phê Gần Đây</a>
+    <span class="lt"><b>Cà Phê Gần Đây</b><small>Tìm quán đúng gu bạn</small></span></a>
   <nav class="main" aria-label="Chính">
     <a href="/" data-link data-pg="home">Trang chủ</a>
     <a href="/khuyenmai" data-link data-pg="km">Khuyến mãi</a>
