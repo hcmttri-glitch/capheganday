@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Quản lý quán – Cà Phê Gần Đây</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/leaflet.css">
+<style>
+/* VOICE work tool: calm, dense, exact
+   IDEA the café's order pad and recipe card: one list, one form
+   PICTURE the photo strip and the location map inside the form
+   COLOUR espresso header, white work surface, stool red for primary actions
+   TYPE Be Vietnam Pro
+   LAYOUT list | editor on laptop; list then editor on phone */
+:root{color-scheme:light dark;--bg:light-dark(#faf7f3,#140d09);--card:light-dark(#fff,#1f1510);--ink:light-dark(#21140d,#f4ebe2);--mute:light-dark(#6d5a4d,#b9a698);--line:light-dark(#e6dbd0,#3a2a20);--chip:light-dark(#f4ebe1,#2b1e17);--esp:#2a1810;--red:#e5402a;--redink:light-dark(#c4301b,#ff7a63);--ok:light-dark(#2f7d3a,#6fcf7b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header{background:var(--esp);color:#f7efe4;position:sticky;top:0;z-index:1000}
+header .in{max-width:1320px;margin:0 auto;padding:0 max(16px,3vw);height:60px;display:flex;align-items:center;gap:12px}
+header b{font-weight:800;font-size:18px;white-space:nowrap}
+header .sp{flex:1}
+header a,header button{color:#f7efe4;background:none;border:1px solid #5a3a2a;border-radius:10px;min-height:40px;padding:0 12px;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.sm{min-height:36px;padding:0 10px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.5;cursor:default}
+main{max-width:1320px;margin:0 auto;padding:20px max(16px,3vw) 60px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.side{position:sticky;top:76px;max-height:calc(100svh - 96px);display:flex;flex-direction:column}
+.side .top{padding:14px;display:grid;gap:10px;border-bottom:1px solid var(--line)}
+.side .top .row{display:flex;gap:8px}
+input[type=search],input[type=text],input[type=number],input[type=time],input[type=password],input:not([type]),select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px}
+textarea{min-height:160px;resize:vertical;line-height:1.55}
+.items{overflow:auto;padding:6px}
+.it{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px;border-radius:12px;cursor:pointer}
+.it:hover{background:var(--chip)}
+.it[aria-current=true]{background:var(--chip);outline:2px solid var(--red)}
+.it .th{width:52px;height:52px;border-radius:10px;background:var(--chip) center/cover no-repeat;display:grid;place-items:center;color:var(--mute);font-size:13px}
+.it b{display:block;font-size:15px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it span{font-size:13px;color:var(--mute)}
+.draft{color:var(--redink);font-weight:600}
+.ed{padding:20px;display:grid;gap:22px}
+.ed h1{font-size:28px;line-height:1.1;letter-spacing:-.02em;margin:0}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:12px}
+legend{font-weight:800;font-size:17px;padding:0;margin-bottom:10px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:500}
+label.f small{color:var(--mute);font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;cursor:pointer;font-size:15px;background:var(--bg)}
+.chips input{width:18px;height:18px;accent-color:var(--red)}
+.chips label:has(input:checked){background:var(--esp);color:#f7efe4;border-color:var(--esp)}
+.add{display:flex;gap:8px}
+.add input{flex:1}
+#pick{height:280px;border-radius:12px;border:1px solid var(--line);overflow:hidden}
+.res{display:grid;gap:6px}
+.res button{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 12px;cursor:pointer}
+.res small{color:var(--mute)}
+.drop{display:grid;place-items:center;gap:4px;border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;cursor:pointer;color:var(--mute);position:relative}
+.drop.on{border-color:var(--red);background:var(--chip)}
+.drop b{color:var(--ink)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ph{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.ph img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.ph .b{display:flex;gap:4px;padding:6px;flex-wrap:wrap;align-items:center}
+.ph select{min-height:36px;padding:0 6px;font-size:14px;flex:1 1 80px}
+.ph button{min-width:36px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}
+.ph .cov{font-size:13px;font-weight:600;color:var(--redink);padding:4px 8px 0}
+.bar{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 20px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-radius:0 0 16px 16px}
+.bar .msg{margin-right:auto;font-size:14px;color:var(--mute)}
+.tog{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.tog input{width:20px;height:20px;accent-color:var(--ok)}
+.empty{padding:40px 20px;text-align:center;color:var(--mute)}
+.banner{padding:14px;border-radius:12px;background:var(--chip);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.login{max-width:400px;margin:12vh auto;padding:28px;display:grid;gap:14px}
+.login h1{margin:0;font-size:28px;line-height:1.1}
+.err{color:var(--redink);font-weight:600;min-height:1.4em;margin:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:3000;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+dialog{border:0;border-radius:16px;padding:22px;max-width:420px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#140b07a6}
+[hidden]{display:none!important}
+.back{display:none}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none}.items{max-height:50svh}main.editing .side{display:none}main:not(.editing) .edwrap{display:none}.back{display:inline-flex}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.g2{grid-template-columns:minmax(0,1fr)}header .hide-s{display:none}}
+</style>
+</head>
+<body>
+<header><div class="in"><b>Cà Phê Gần Đây · Quản lý quán</b><span class="sp"></span><a href="/" class="hide-s" target="_blank" rel="noopener">Xem web</a><button type="button" id="logout" hidden>Đăng xuất</button></div></header>
+
+<section id="loginView" hidden>
+  <form class="panel login" id="loginForm">
+    <h1>Đăng nhập quản lý</h1>
+    <label class="f">Mật khẩu<input type="password" id="pw" autocomplete="current-password" required></label>
+    <p class="err" id="loginErr" aria-live="polite"></p>
+    <button class="btn red" type="submit">Đăng nhập</button>
+  </form>
+</section>
+
+<main id="app" hidden>
+  <aside class="panel side">
+    <div class="top">
+      <div class="row"><input type="search" id="q" placeholder="Tìm quán…" aria-label="Tìm quán"><button class="btn red" type="button" id="newBtn">Thêm quán</button></div>
+      <span id="count" style="font-size:14px;color:var(--mute)"></span>
+    </div>
+    <div class="items" id="items"></div>
+  </aside>
+
+  <div class="edwrap">
+    <div class="panel" id="edPanel">
+      <form class="ed" id="ed" autocomplete="off">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn sm back" type="button" id="backBtn">← Danh sách</button><h1 id="edTitle">Thêm quán</h1></div>
+        <div class="banner" id="seedBanner" hidden>Chưa có quán nào trong cơ sở dữ liệu. <button class="btn sm" type="button" id="seedBtn">Nhập 15 quán mẫu</button></div>
+
+        <fieldset><legend>Thông tin cơ bản</legend>
+          <div class="g2">
+            <label class="f">Tên quán *<input id="name" maxlength="80" required></label>
+            <label class="f">Mã quán (đường dẫn) *<input id="cid" maxlength="60" pattern="[a-z0-9-]{2,60}" required><small>Tự tạo từ tên. Dùng cho link /#quan-<span id="cidEx">ma-quan</span></small></label>
+          </div>
+          <label class="f">Địa chỉ *<input id="addr" maxlength="160" required placeholder="Số nhà, đường, phường"></label>
+          <div class="g2">
+            <label class="f">Khu vực<select id="area"></select></label>
+            <label class="f">Câu giới thiệu ngắn<input id="d" maxlength="200" placeholder="Một câu hiện trên thẻ quán"></label>
+          </div>
+        </fieldset>
+
+        <fieldset><legend>Vị trí</legend>
+          <div class="add"><input id="lookQ" placeholder="Tìm quán trên Google Maps để điền sẵn" aria-label="Tìm trên Google Maps"><button class="btn" type="button" id="lookBtn">Tìm</button></div>
+          <div class="res" id="lookRes"></div>
+          <label class="f">Hoặc dán link Google Maps của quán<input id="gmLink" placeholder="https://www.google.com/maps/place/…/@10.77,106.70,17z"><small>Mở quán trên Google Maps bằng máy tính, sao chép link trên thanh địa chỉ.</small></label>
+          <div id="pick" role="region" aria-label="Bản đồ chọn vị trí. Bấm để đặt ghim."></div>
+          <div class="g2">
+            <label class="f">Vĩ độ *<input id="lat" type="number" step="any" required></label>
+            <label class="f">Kinh độ *<input id="lng" type="number" step="any" required></label>
+          </div>
+          <label class="f">Google Place ID<input id="pid" maxlength="300"><small>Có mã này, web lấy được ảnh, điểm và giờ mở cửa từ Google.</small></label>
+        </fieldset>
+
+        <fieldset><legend>Giờ mở cửa và giá</legend>
+          <div class="g4">
+            <label class="f">Mở cửa<input id="o" type="time" value="07:00"></label>
+            <label class="f">Đóng cửa<input id="cl" type="time" value="22:00"></label>
+            <label class="f">Giá từ (nghìn đ)<input id="plo" type="number" min="0" max="2000" value="35"></label>
+            <label class="f">Giá đến (nghìn đ)<input id="phi" type="number" min="0" max="2000" value="65"></label>
+          </div>
+        </fieldset>
+
+        <fieldset><legend>Phong cách quán (vibe)</legend><div class="chips" id="themes"></div></fieldset>
+        <fieldset><legend>Lý tưởng cho</legend><div class="chips" id="ideal"></div><div class="add"><input id="idealAdd" placeholder="Thêm ý khác rồi bấm Enter"><button class="btn sm" type="button" data-add="ideal">Thêm</button></div></fieldset>
+        <fieldset><legend>Tiện ích và không gian</legend><div class="chips" id="feat"></div><div class="add"><input id="featAdd" placeholder="Thêm tiện ích khác rồi bấm Enter"><button class="btn sm" type="button" data-add="feat">Thêm</button></div></fieldset>
+
+        <fieldset><legend>Thêm về quán</legend>
+          <div class="g2">
+            <label class="f">Gửi xe<input id="park" maxlength="120" placeholder="Ví dụ: gửi xe dưới lầu, miễn phí"></label>
+            <label class="f">Thức uống đặc trưng<input id="drink" maxlength="120"></label>
+          </div>
+          <label class="f">Instagram của quán<input id="ig" maxlength="60" placeholder="@tenquan"></label>
+          <label class="f">Chuyện về quán<textarea id="story" maxlength="5000" placeholder="Viết vài đoạn về không gian, cảm giác khi ngồi ở quán. Cách đoạn bằng một dòng trống."></textarea></label>
+        </fieldset>
+
+        <fieldset><legend>Ảnh quán</legend>
+          <label class="drop" id="drop"><b>Kéo ảnh vào đây hoặc bấm để chọn</b><span>Ảnh đầu tiên là ảnh bìa. Ảnh được tự thu nhỏ trước khi tải lên.</span><input type="file" id="files" accept="image/*" multiple></label>
+          <p id="upMsg" style="margin:0;font-size:14px;color:var(--mute)" aria-live="polite"></p>
+          <div class="photos" id="photos"></div>
+        </fieldset>
+      </form>
+      <div class="bar">
+        <span class="msg" id="msg" aria-live="polite"></span>
+        <label class="tog"><input type="checkbox" id="pub" checked> Hiện trên web</label>
+        <a class="btn" id="viewBtn" target="_blank" rel="noopener" hidden>Xem trên web</a>
+        <button class="btn" type="button" id="delBtn" hidden>Xóa quán</button>
+        <button class="btn red" type="button" id="saveBtn">Lưu quán</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<dialog id="confirm"><p id="cText" style="margin-top:0"></p><div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" type="button" value="no" id="cNo">Hủy</button><button class="btn red" type="button" id="cYes">Xóa</button></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const AREAS=[['q1','Quận 1'],['q3','Quận 3'],['td','Thảo Điền'],['bt','Bình Thạnh'],['pn','Phú Nhuận'],['q5','Quận 5'],['q7','Quận 7'],['q10','Quận 10'],['gv','Gò Vấp'],['tb','Tân Bình'],['q2','Thủ Đức'],['q4','Quận 4']];
+const THEMES=[['work','Làm việc yên tĩnh'],['vintage','Vintage, hoài niệm'],['garden','Sân vườn xanh'],['view','View đẹp, sân thượng'],['books','Cà phê sách'],['classic','Phin truyền thống'],['specialty','Specialty, rang xay'],['date','Hẹn hò'],['late','Mở khuya'],['family','Gia đình, trẻ em']];
+const IDEAL=['Làm việc','Học bài','Cắm máy ngồi lâu','Hẹn hò','Gặp bạn bè','Chụp ảnh','Đọc sách','Đi một mình','Đi cùng gia đình','Mang thú cưng'];
+const FEAT=['Wifi','Ổ cắm','Máy lạnh','Ngoài trời','Sân thượng','Ban công','Sân vườn','Chỗ đậu ô tô','Khu hút thuốc','Thân thiện thú cưng','Có đồ ăn','Mang đi'];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fold=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
+const slug=s=>fold(s).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)};
+let list=[],cur=null,isNew=true,dirty=false,idTouched=false,pmap=null,pmk=null;
+
+async function api(method,url,body,form){
+ const r=await fetch(url,{method,credentials:'same-origin',headers:form?{'X-CG-Admin':'1'}:{'Content-Type':'application/json','X-CG-Admin':'1'},body:form?body:body!==undefined?JSON.stringify(body):undefined});
+ const d=await r.json().catch(()=>({}));
+ if(r.status===401){showLogin();throw new Error('Cần đăng nhập lại.')}
+ if(!r.ok)throw new Error(d.error||('Lỗi '+r.status));return d}
+
+function showLogin(){$('#app').hidden=true;$('#logout').hidden=true;$('#loginView').hidden=false;setTimeout(()=>$('#pw').focus(),50)}
+async function start(){try{list=await api('GET','/api/admin/cafes')}catch(e){if(!$('#loginView').hidden)return;$('#loginView').hidden=false;$('#loginErr').textContent=e.message;return}
+ $('#loginView').hidden=true;$('#app').hidden=false;$('#logout').hidden=false;renderList();
+ const want=location.hash.slice(1);const c=list.find(x=>x.id===want);c?edit(c):blank();initPick()}
+
+function renderList(){const q=fold($('#q').value.trim());const r=list.filter(c=>!q||fold(c.name+' '+c.addr+' '+c.id).includes(q));
+ $('#count').textContent=list.length+' quán'+(q?' · '+r.length+' khớp':'')+' · '+list.filter(c=>!c.published).length+' đang ẩn';
+ $('#items').innerHTML=r.length?r.map(c=>{const p=c.photos?.[0];return `<button class="it" type="button" data-id="${esc(c.id)}" aria-current="${cur&&cur.id===c.id&&!isNew}"><span class="th" style="${p?`background-image:url('/img/${esc(p.id)}?s=t')`:''}">${p?'':'Chưa ảnh'}</span><span><b>${esc(c.name)}</b><span>${esc(AREAS.find(a=>a[0]===c.area)?.[1]||c.area)} · ${c.photos?.length||0} ảnh${c.published?'':' · <span class="draft">Đang ẩn</span>'}</span></span></button>`}).join(''):'<div class="empty">Chưa có quán nào.</div>';
+ $('#seedBanner').hidden=list.length>0}
+
+function chips(box,opts,sel,name){const all=[...new Set(opts.concat(sel))];$(box).innerHTML=all.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return `<label><input type="checkbox" name="${name}" value="${esc(v)}"${sel.includes(v)?' checked':''}>${esc(l)}</label>`}).join('')}
+const checked=name=>[...document.querySelectorAll(`input[name="${name}"]:checked`)].map(i=>i.value);
+
+function fill(c){cur=c;$('#name').value=c.name||'';$('#cid').value=c.id||'';$('#cidEx').textContent=c.id||'ma-quan';$('#addr').value=c.addr||'';$('#area').value=c.area||'q1';$('#d').value=c.d||'';
+ $('#lat').value=c.lat??'';$('#lng').value=c.lng??'';$('#pid').value=c.pid||'';$('#o').value=c.o||'07:00';$('#cl').value=c.cl||'22:00';$('#plo').value=c.p?.[0]??35;$('#phi').value=c.p?.[1]??65;
+ $('#park').value=c.park||'';$('#drink').value=c.drink||'';$('#ig').value=c.ig?'@'+c.ig:'';$('#story').value=c.story||'';$('#pub').checked=c.published!==false;
+ chips('#themes',THEMES,c.t||[],'t');chips('#ideal',IDEAL,c.ideal||[],'ideal');chips('#feat',FEAT,c.f||[],'f');
+ $('#cid').readOnly=!isNew;$('#edTitle').textContent=isNew?'Thêm quán':c.name;$('#delBtn').hidden=isNew;$('#viewBtn').hidden=isNew;$('#viewBtn').href='/#quan-'+(c.id||'');
+ $('#lookRes').innerHTML='';$('#gmLink').value='';renderPhotos();setPin();dirty=false;$('#msg').textContent=isNew?'Quán mới, chưa lưu.':'Đã lưu.'}
+function read(){return{name:$('#name').value.trim(),addr:$('#addr').value.trim(),area:$('#area').value,d:$('#d').value.trim(),lat:parseFloat($('#lat').value),lng:parseFloat($('#lng').value),pid:$('#pid').value.trim(),
+ o:$('#o').value,cl:$('#cl').value,p:[+$('#plo').value||0,+$('#phi').value||0],t:checked('t'),ideal:checked('ideal'),f:checked('f'),park:$('#park').value.trim(),drink:$('#drink').value.trim(),ig:$('#ig').value.trim().replace(/^@/,''),story:$('#story').value.trim(),published:$('#pub').checked,sort:cur?.sort??list.length}}
+function blank(){isNew=true;idTouched=false;fill({published:true,t:[],photos:[]});setMain(false)}
+function edit(c){isNew=false;fill(c);history.replaceState(null,'','#'+c.id);setMain(true);renderList()}
+function setMain(on){$('#app').classList.toggle('editing',on)}
+
+function renderPhotos(){const ps=cur?.photos||[];
+ $('#photos').innerHTML=ps.map((p,i)=>`<div class="ph"><img src="/img/${esc(p.id)}?s=t" alt="Ảnh ${i+1}" loading="lazy">${i===0?'<div class="cov">Ảnh bìa</div>':''}<div class="b"><select data-kind="${esc(p.id)}" aria-label="Loại ảnh"><option value="space"${p.k!=='menu'?' selected':''}>Không gian</option><option value="menu"${p.k==='menu'?' selected':''}>Menu</option></select><button type="button" data-mv="${i}|-1" aria-label="Lên trước"${i===0?' disabled':''}>←</button><button type="button" data-mv="${i}|1" aria-label="Ra sau"${i===ps.length-1?' disabled':''}>→</button><button type="button" data-rm="${esc(p.id)}" aria-label="Xóa ảnh">✕</button></div></div>`).join('')
+ ||'<div class="empty" style="grid-column:1/-1;padding:16px">Chưa có ảnh. Web sẽ dùng ảnh Google Maps (nếu có Place ID) hoặc ảnh minh họa.</div>'}
+
+function initPick(){if(pmap||!window.L)return;pmap=L.map('pick').setView([10.78,106.70],13);
+ L.tileLayer('/tiles/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(pmap);
+ pmap.on('click',e=>{$('#lat').value=e.latlng.lat.toFixed(6);$('#lng').value=e.latlng.lng.toFixed(6);setPin();mark()});setPin()}
+function setPin(){if(!pmap)return;const la=parseFloat($('#lat').value),ln=parseFloat($('#lng').value);
+ if(!isFinite(la)||!isFinite(ln)){if(pmk){pmk.remove();pmk=null}return}
+ if(!pmk){pmk=L.marker([la,ln],{draggable:true}).addTo(pmap);pmk.on('dragend',()=>{const p=pmk.getLatLng();$('#lat').value=p.lat.toFixed(6);$('#lng').value=p.lng.toFixed(6);mark()})}else pmk.setLatLng([la,ln]);
+ pmap.setView([la,ln],Math.max(pmap.getZoom(),16));setTimeout(()=>pmap.invalidateSize(),50)}
+L.Icon.Default.imagePath='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/';
+
+const mark=()=>{dirty=true;$('#msg').textContent='Có thay đổi chưa lưu.'};
+
+async function save(){const d=read();let id=isNew?$('#cid').value.trim():cur.id;
+ if(!$('#ed').reportValidity())return null;
+ if(isNew&&list.some(c=>c.id===id)){toast('Mã quán đã có, hãy đổi mã khác.');$('#cid').focus();return null}
+ $('#saveBtn').disabled=true;$('#msg').textContent='Đang lưu…';
+ try{const r=await api('PUT','/api/admin/cafes/'+encodeURIComponent(id),d);const c={...r.data,id,published:d.published,sort:d.sort,photos:cur?.photos||[]};
+  const i=list.findIndex(x=>x.id===id);i<0?list.push(c):list[i]=c;isNew=false;fill(c);edit(c);toast('Đã lưu quán');return c}
+ catch(e){$('#msg').textContent=e.message;toast(e.message);return null}finally{$('#saveBtn').disabled=false}}
+
+function shrinkTo(img,max,q){const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const cv=document.createElement('canvas');cv.width=Math.round(img.naturalWidth*k);cv.height=Math.round(img.naturalHeight*k);
+ cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);return new Promise(r=>cv.toBlob(b=>r({b,w:cv.width,h:cv.height}),'image/jpeg',q))}
+async function upload(files){files=[...files].filter(f=>f.type.startsWith('image/'));if(!files.length)return;
+ if(isNew||dirty){const ok=await save();if(!ok){toast('Lưu quán trước rồi mới thêm ảnh được.');return}}
+ let n=0;for(const f of files){$('#upMsg').textContent=`Đang tải ảnh ${n+1}/${files.length}…`;
+  try{const url=URL.createObjectURL(f);const img=new Image();await new Promise((a,b)=>{img.onload=a;img.onerror=b;img.src=url});
+   let full=await shrinkTo(img,1600,.82);if(full.b.size>1.3e6)full=await shrinkTo(img,1400,.7);const th=await shrinkTo(img,480,.78);URL.revokeObjectURL(url);
+   const fd=new FormData();fd.append('cafe',cur.id);fd.append('kind','space');fd.append('w',full.w);fd.append('h',full.h);fd.append('full',full.b,'full.jpg');fd.append('thumb',th.b,'thumb.jpg');
+   const p=await api('POST','/api/admin/photos',fd,true);cur.photos=[...(cur.photos||[]),p];n++;renderPhotos()}
+  catch(e){toast(f.name+': '+e.message)}}
+ $('#upMsg').textContent=n?`Đã tải ${n} ảnh.`:'';list.find(x=>x.id===cur.id).photos=cur.photos;renderList()}
+
+function ask(text){return new Promise(res=>{const d=$('#confirm');$('#cText').textContent=text;d.showModal();const done=v=>{d.close();$('#cYes').onclick=$('#cNo').onclick=null;res(v)};$('#cYes').onclick=()=>done(true);$('#cNo').onclick=()=>done(false)})}
+
+function parseLink(s){const m=s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||s.match(/[?&](?:q|query|ll)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/);return m?[+m[1],+m[2]]:null}
+
+// events
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#loginErr').textContent='';try{await api('POST','/api/admin/login',{password:$('#pw').value});$('#pw').value='';start()}catch(err){$('#loginErr').textContent=err.message}});
+$('#logout').addEventListener('click',async()=>{try{await api('POST','/api/admin/logout',{})}catch(e){}showLogin()});
+$('#q').addEventListener('input',renderList);
+$('#items').addEventListener('click',async e=>{const b=e.target.closest('[data-id]');if(!b)return;if(dirty&&!(await ask('Bỏ các thay đổi chưa lưu?')))return;edit(list.find(c=>c.id===b.dataset.id))});
+$('#newBtn').addEventListener('click',async()=>{if(dirty&&!(await ask('Bỏ các thay đổi chưa lưu?')))return;history.replaceState(null,'','#');blank();setMain(true);renderList();$('#name').focus()});
+$('#backBtn').addEventListener('click',()=>setMain(false));
+$('#ed').addEventListener('input',e=>{mark();if(e.target.id==='name'&&isNew&&!idTouched){$('#cid').value=slug(e.target.value);$('#cidEx').textContent=$('#cid').value||'ma-quan'}
+ if(e.target.id==='cid'){idTouched=true;$('#cidEx').textContent=e.target.value||'ma-quan'}if(e.target.id==='lat'||e.target.id==='lng')setPin()});
+$('#ed').addEventListener('change',mark);
+$('#ed').addEventListener('submit',e=>{e.preventDefault();save()});
+$('#saveBtn').addEventListener('click',save);
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='s'&&!$('#app').hidden){e.preventDefault();save()}});
+$('#gmLink').addEventListener('input',e=>{const p=parseLink(e.target.value);if(p){$('#lat').value=p[0];$('#lng').value=p[1];setPin();toast('Đã lấy tọa độ từ link')}else if(/goo\.gl|maps\.app/.test(e.target.value))toast('Link rút gọn chưa đọc được. Mở link rồi sao chép link đầy đủ trên thanh địa chỉ.')});
+$('#lookBtn').addEventListener('click',async()=>{const q=$('#lookQ').value.trim()||$('#name').value.trim();if(!q){toast('Nhập tên quán để tìm');return}
+ $('#lookRes').innerHTML='<small>Đang tìm…</small>';try{const r=await api('GET','/api/admin/lookup?q='+encodeURIComponent(q));
+  $('#lookRes').innerHTML=r.length?r.map((p,i)=>`<button type="button" data-look="${i}"><b>${esc(p.name)}</b><br><small>${esc(p.addr)}${p.rating?' · ★ '+esc(p.rating)+' ('+esc(p.count)+')':''}</small></button>`).join(''):'<small>Không tìm thấy.</small>';
+  $('#lookRes').onclick=e=>{const b=e.target.closest('[data-look]');if(!b)return;const p=r[+b.dataset.look];if(!$('#name').value){$('#name').value=p.name;if(isNew&&!idTouched)$('#cid').value=slug(p.name)}
+   $('#addr').value=p.addr.replace(/, (Thành phố )?Hồ Chí Minh.*$/,'').replace(/, Việt Nam$/,'');$('#lat').value=p.lat;$('#lng').value=p.lng;$('#pid').value=p.pid;$('#lookRes').innerHTML='';setPin();mark();toast('Đã điền địa chỉ, tọa độ và Place ID')}}
+ catch(e){$('#lookRes').innerHTML=`<small>${esc(e.message)}</small>`}});
+$('#lookQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#lookBtn').click()}});
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+ if(D.add){const inp=$('#'+D.add+'Add'),v=inp.value.trim();if(!v)return;const box=D.add==='ideal'?'#ideal':'#feat',name=D.add==='ideal'?'ideal':'f';const sel=checked(name).concat(v);chips(box,D.add==='ideal'?IDEAL:FEAT,sel,name);inp.value='';mark()}
+ else if(D.mv){const[i,dir]=D.mv.split('|').map(Number);const ps=cur.photos;const j=i+dir;[ps[i],ps[j]]=[ps[j],ps[i]];renderPhotos();
+  try{await api('POST','/api/admin/photos/order',{cafe:cur.id,ids:ps.map(p=>p.id)});renderList()}catch(err){toast(err.message)}}
+ else if(D.rm){if(!(await ask('Xóa ảnh này? Không khôi phục được.')))return;try{await api('DELETE','/api/admin/photos/'+D.rm);cur.photos=cur.photos.filter(p=>p.id!==D.rm);renderPhotos();renderList();toast('Đã xóa ảnh')}catch(err){toast(err.message)}}});
+$('#photos').addEventListener('change',async e=>{const id=e.target.dataset.kind;if(!id)return;try{await api('PATCH','/api/admin/photos/'+id,{kind:e.target.value});cur.photos.find(p=>p.id===id).k=e.target.value;toast('Đã đổi loại ảnh')}catch(err){toast(err.message)}});
+['#idealAdd','#featAdd'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();document.querySelector(`[data-add="${s.slice(1,-3)}"]`).click()}}));
+$('#files').addEventListener('change',e=>{upload(e.target.files);e.target.value=''});
+const dz=$('#drop');['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('on')}));['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('on')}));dz.addEventListener('drop',e=>upload(e.dataTransfer.files));
+$('#delBtn').addEventListener('click',async()=>{if(!(await ask(`Xóa quán “${cur.name}” cùng ${cur.photos?.length||0} ảnh? Không khôi phục được.`)))return;
+ try{await api('DELETE','/api/admin/cafes/'+encodeURIComponent(cur.id));list=list.filter(c=>c.id!==cur.id);toast('Đã xóa quán');history.replaceState(null,'','#');blank();renderList()}catch(e){toast(e.message)}});
+$('#seedBtn').addEventListener('click',async()=>{try{const seed=await fetch('/seed.json').then(r=>r.json());const r=await api('POST','/api/admin/cafes',seed);toast(`Đã nhập ${r.added} quán`);list=await api('GET','/api/admin/cafes');renderList()}catch(e){toast(e.message)}});
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+$('#area').innerHTML=AREAS.map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('');
+start();
+}
+</script>
+</body>
+</html>

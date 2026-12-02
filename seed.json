@@ -1,0 +1,355 @@
+[
+ {
+  "id": "workshop",
+  "name": "The Workshop Coffee",
+  "addr": "27 Ngô Đức Kế, Bến Nghé",
+  "area": "q1",
+  "lat": 10.7737,
+  "lng": 106.7052,
+  "p": [
+   60,
+   110
+  ],
+  "o": "07:00",
+  "cl": "21:00",
+  "t": [
+   "specialty",
+   "work"
+  ],
+  "f": [
+   "Wifi",
+   "Ổ cắm",
+   "Máy lạnh"
+  ],
+  "d": "Xưởng rang trên tầng cao, quầy pha ở giữa phòng, cửa sổ lớn nhìn ra phố cũ."
+ },
+ {
+  "id": "cong",
+  "name": "Cộng Cà Phê Lý Tự Trọng",
+  "addr": "26 Lý Tự Trọng, Bến Nghé",
+  "area": "q1",
+  "lat": 10.7806,
+  "lng": 106.7019,
+  "p": [
+   35,
+   65
+  ],
+  "o": "07:00",
+  "cl": "23:30",
+  "t": [
+   "vintage",
+   "late"
+  ],
+  "f": [
+   "Wifi",
+   "Máy lạnh"
+  ],
+  "d": "Nội thất bao cấp màu xanh lính, cốt dừa cà phê là món nên thử."
+ },
+ {
+  "id": "okkio",
+  "name": "Okkio Caffe",
+  "addr": "120–122 Lê Lợi, Bến Thành",
+  "area": "q1",
+  "lat": 10.7727,
+  "lng": 106.6985,
+  "p": [
+   55,
+   95
+  ],
+  "o": "07:00",
+  "cl": "22:00",
+  "t": [
+   "specialty",
+   "vintage"
+  ],
+  "f": [
+   "Wifi",
+   "Máy lạnh"
+  ],
+  "d": "Nép trên tầng lầu một dãy nhà cũ, đồ pha thủ công làm kỹ."
+ },
+ {
+  "id": "lusine",
+  "name": "L'Usine Lê Lợi",
+  "addr": "70B Lê Lợi, Bến Nghé",
+  "area": "q1",
+  "lat": 10.7738,
+  "lng": 106.7006,
+  "p": [
+   60,
+   120
+  ],
+  "o": "07:30",
+  "cl": "22:30",
+  "t": [
+   "date",
+   "view"
+  ],
+  "f": [
+   "Wifi",
+   "Máy lạnh",
+   "Đồ ăn"
+  ],
+  "d": "Café kiêm cửa hàng thiết kế, trần cao, hợp ăn sáng muộn và gặp bạn."
+ },
+ {
+  "id": "nguyenhue42",
+  "name": "Chung cư 42 Nguyễn Huệ",
+  "addr": "42 Nguyễn Huệ, Bến Nghé",
+  "area": "q1",
+  "lat": 10.7742,
+  "lng": 106.7041,
+  "p": [
+   40,
+   90
+  ],
+  "o": "08:00",
+  "cl": "23:00",
+  "t": [
+   "view",
+   "vintage",
+   "late"
+  ],
+  "f": [
+   "Nhiều quán",
+   "Ban công"
+  ],
+  "d": "Cả tòa chung cư cũ thành dãy quán nhỏ, ban công nhìn xuống phố đi bộ."
+ },
+ {
+  "id": "cheoleo",
+  "name": "Cà phê vợt Cheo Leo",
+  "addr": "109/9 Nguyễn Thiện Thuật, Phường 2",
+  "area": "q3",
+  "lat": 10.7676,
+  "lng": 106.6814,
+  "p": [
+   15,
+   30
+  ],
+  "o": "05:30",
+  "cl": "21:00",
+  "t": [
+   "classic"
+  ],
+  "f": [
+   "Ngồi hẻm",
+   "Giá bình dân"
+  ],
+  "d": "Quán vợt lâu đời trong hẻm nhỏ, cà phê lọc vợt nấu trên bếp than."
+ },
+ {
+  "id": "egg",
+  "name": "Little Hanoi Egg Coffee",
+  "addr": "119 Yersin, Nguyễn Thái Bình",
+  "area": "q1",
+  "lat": 10.7663,
+  "lng": 106.6967,
+  "p": [
+   40,
+   70
+  ],
+  "o": "07:00",
+  "cl": "22:00",
+  "t": [
+   "classic",
+   "date"
+  ],
+  "f": [
+   "Wifi",
+   "Máy lạnh",
+   "Đồ ăn"
+  ],
+  "d": "Cà phê trứng kiểu Hà Nội giữa Sài Gòn, không gian ấm và nhiều gỗ."
+ },
+ {
+  "id": "tranquil",
+  "name": "Tranquil Books & Coffee",
+  "addr": "5 Nguyễn Thị Diệu, Phường 6",
+  "area": "q3",
+  "lat": 10.7807,
+  "lng": 106.6934,
+  "p": [
+   40,
+   70
+  ],
+  "o": "07:00",
+  "cl": "22:00",
+  "t": [
+   "books",
+   "work"
+  ],
+  "f": [
+   "Wifi",
+   "Ổ cắm",
+   "Máy lạnh"
+  ],
+  "d": "Kệ sách kín tường, đèn vàng, mọi người nói khẽ: hợp ngồi đọc cả buổi."
+ },
+ {
+  "id": "bosgaurus",
+  "name": "Bosgaurus Coffee",
+  "addr": "63 Xuân Thủy, Thảo Điền",
+  "area": "td",
+  "lat": 10.8036,
+  "lng": 106.7339,
+  "p": [
+   55,
+   95
+  ],
+  "o": "07:00",
+  "cl": "22:00",
+  "t": [
+   "specialty",
+   "garden",
+   "work"
+  ],
+  "f": [
+   "Wifi",
+   "Ổ cắm",
+   "Chỗ đậu ô tô"
+  ],
+  "d": "Nhà rang lớn, nhiều tầng, sân trước rộng và có cây."
+ },
+ {
+  "id": "snap",
+  "name": "Snap Café",
+  "addr": "32 Trần Ngọc Diện, Thảo Điền",
+  "area": "td",
+  "lat": 10.8024,
+  "lng": 106.7383,
+  "p": [
+   55,
+   110
+  ],
+  "o": "07:00",
+  "cl": "22:00",
+  "t": [
+   "family",
+   "garden"
+  ],
+  "f": [
+   "Sân chơi trẻ em",
+   "Đồ ăn",
+   "Thú cưng"
+  ],
+  "d": "Sân cỏ và khu chơi cho trẻ, cuối tuần đông gia đình."
+ },
+ {
+  "id": "idcafe",
+  "name": "ID Café",
+  "addr": "34D Thủ Khoa Huân, Bến Thành",
+  "area": "q1",
+  "lat": 10.7738,
+  "lng": 106.6971,
+  "p": [
+   40,
+   75
+  ],
+  "o": "08:00",
+  "cl": "23:00",
+  "t": [
+   "vintage",
+   "late",
+   "date"
+  ],
+  "f": [
+   "Wifi",
+   "Máy lạnh"
+  ],
+  "d": "Ánh đèn mờ, tranh cũ và nhạc nhẹ, hợp ngồi tối."
+ },
+ {
+  "id": "runningbean",
+  "name": "The Running Bean",
+  "addr": "115 Hồ Tùng Mậu, Bến Nghé",
+  "area": "q1",
+  "lat": 10.7721,
+  "lng": 106.7045,
+  "p": [
+   55,
+   100
+  ],
+  "o": "07:00",
+  "cl": "22:00",
+  "t": [
+   "work",
+   "specialty"
+  ],
+  "f": [
+   "Wifi",
+   "Ổ cắm",
+   "Máy lạnh",
+   "Đồ ăn"
+  ],
+  "d": "Bàn dài, nhiều ổ cắm, đồ ăn sáng ngon cho người làm việc tự do."
+ },
+ {
+  "id": "shin",
+  "name": "Shin Coffee",
+  "addr": "18 Hồ Huấn Nghiệp, Bến Nghé",
+  "area": "q1",
+  "lat": 10.7741,
+  "lng": 106.7058,
+  "p": [
+   55,
+   100
+  ],
+  "o": "07:00",
+  "cl": "22:00",
+  "t": [
+   "specialty"
+  ],
+  "f": [
+   "Wifi",
+   "Máy lạnh"
+  ],
+  "d": "Quầy pha thủ công, nhiều dòng hạt Việt Nam để chọn."
+ },
+ {
+  "id": "bet",
+  "name": "Cà phê bệt Công xã Paris",
+  "addr": "Công xã Paris, gần Nhà thờ Đức Bà",
+  "area": "q1",
+  "lat": 10.7797,
+  "lng": 106.699,
+  "p": [
+   15,
+   30
+  ],
+  "o": "06:00",
+  "cl": "23:00",
+  "t": [
+   "classic",
+   "late"
+  ],
+  "f": [
+   "Ngồi vỉa hè"
+  ],
+  "d": "Ngồi bệt dưới hàng cây quanh nhà thờ, cà phê sữa đá mang tận nơi."
+ },
+ {
+  "id": "highlandsls",
+  "name": "Highlands Coffee Lam Sơn",
+  "addr": "7 Công trường Lam Sơn, Bến Nghé",
+  "area": "q1",
+  "lat": 10.7765,
+  "lng": 106.703,
+  "p": [
+   35,
+   65
+  ],
+  "o": "07:00",
+  "cl": "23:00",
+  "t": [
+   "view",
+   "late"
+  ],
+  "f": [
+   "Wifi",
+   "Máy lạnh"
+  ],
+  "d": "Ngay cạnh Nhà hát Thành phố, ngồi ngắm phố Đồng Khởi lên đèn."
+ }
+]

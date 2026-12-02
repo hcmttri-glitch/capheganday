@@ -35,7 +35,7 @@ button,input,select{font:inherit;font-size:16px}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
-header.top{background:var(--esp);color:var(--milk);position:sticky;top:0;z-index:1000}
+header.top{background:color-mix(in srgb,var(--esp) 88%,transparent);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);color:var(--milk);position:sticky;top:0;z-index:1000}
 header.top .wrap{display:flex;align-items:center;gap:16px;height:64px}
 .logo{flex:none;display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:20px;letter-spacing:-.02em;white-space:nowrap}
 .logo small{font-weight:500;font-size:13px;opacity:.7}
@@ -80,6 +80,15 @@ nav.main a:hover{background:var(--esp2)}
 .meta{font-size:14px;color:var(--mute);margin:2px 0 6px}
 .facts{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;align-items:center}
 .open{color:var(--ok);font-weight:600;white-space:nowrap}
+.open::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px;animation:ping 1.6s ease-out infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 55%,transparent)}100%{box-shadow:0 0 0 8px transparent}}
+@media(prefers-reduced-motion:reduce){.open::before{animation:none}.thumb img,.sgimg img,.sim img{transition:none!important}}
+.thumb img,.sgimg img{transition:transform .4s ease}.thumb:hover img,.sgimg:hover img{transform:scale(1.06)}.thumb,.sgimg{overflow:hidden}
+.dh{font-size:18px;margin:20px 0 8px}.story p{margin:0 0 10px;line-height:1.65}
+.sim{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.sim button{flex:none;width:150px;border:0;background:none;padding:0;text-align:left;cursor:pointer;scroll-snap-align:start;color:inherit}
+.sim svg,.sim img{width:150px;height:100px;object-fit:cover;border-radius:10px;display:block;transition:transform .3s}.sim button:hover img{transform:scale(1.04)}
+.sim b{display:block;font-size:14px;margin-top:6px;line-height:1.3}.sim small{color:var(--mute);font-size:13px}
 .closed{color:var(--mute);font-weight:600;white-space:nowrap}
 .price,.dist{white-space:nowrap;font-weight:600}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
@@ -302,7 +311,9 @@ const AREAS=[
  {id:'q1',name:'Quận 1',lat:10.7756,lng:106.7004},{id:'q3',name:'Quận 3',lat:10.7835,lng:106.6862},
  {id:'td',name:'Thảo Điền',lat:10.8040,lng:106.7360},{id:'bt',name:'Bình Thạnh',lat:10.8120,lng:106.7000},
  {id:'pn',name:'Phú Nhuận',lat:10.7990,lng:106.6800},{id:'q5',name:'Quận 5',lat:10.7560,lng:106.6670},
- {id:'q7',name:'Quận 7',lat:10.7340,lng:106.7220},{id:'q10',name:'Quận 10',lat:10.7730,lng:106.6680}];
+ {id:'q7',name:'Quận 7',lat:10.7340,lng:106.7220},{id:'q10',name:'Quận 10',lat:10.7730,lng:106.6680},
+ {id:'q4',name:'Quận 4',lat:10.7590,lng:106.7050},{id:'gv',name:'Gò Vấp',lat:10.8380,lng:106.6650},
+ {id:'tb',name:'Tân Bình',lat:10.8010,lng:106.6530},{id:'q2',name:'Thủ Đức',lat:10.7870,lng:106.7500}];
 const BASE=[
  {id:'workshop',name:'The Workshop Coffee',addr:'27 Ngô Đức Kế, Bến Nghé',area:'q1',lat:10.7737,lng:106.7052,p:[60,110],o:'07:00',cl:'21:00',t:['specialty','work'],f:['Wifi','Ổ cắm','Máy lạnh'],d:'Xưởng rang trên tầng cao, quầy pha ở giữa phòng, cửa sổ lớn nhìn ra phố cũ.'},
  {id:'cong',name:'Cộng Cà Phê Lý Tự Trọng',addr:'26 Lý Tự Trọng, Bến Nghé',area:'q1',lat:10.7806,lng:106.7019,p:[35,65],o:'07:00',cl:'23:30',t:['vintage','late'],f:['Wifi','Máy lạnh'],d:'Nội thất bao cấp màu xanh lính, cốt dừa cà phê là món nên thử.'},
@@ -397,13 +408,13 @@ function scene(c,v=0){const t=th(c.t[0]),has=x=>c.t.includes(x),u='s'+(++sceneN)
  return `<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${defs}${o}</svg>`}
 let photos=store.get('gq-photos',{});
 const savePhotos=()=>{try{localStorage.setItem('gq-photos',JSON.stringify(photos));return true}catch(e){return false}};
-const pics=(c,w=600)=>(G(c)?.photos||[]).map(ph=>({src:'/api/photo?n='+encodeURIComponent(ph.n)+'&w='+w,g:true,a:ph.a})).concat((c.img||[]).map(src=>({src,own:false})).concat((photos[c.id]||[]).map((src,i)=>({src,own:true,i}))));
+const pics=(c,w=600)=>[...(c.up||[]).map(u=>({src:'/img/'+u.id+(w<=600?'?s=t':''),up:true,k:u.k})),...(G(c)?.photos||[]).map(ph=>({src:'/api/photo?n='+encodeURIComponent(ph.n)+'&w='+w,g:true,a:ph.a})),...(c.img||[]).map(src=>({src,own:false})),...(photos[c.id]||[]).map((src,i)=>({src,own:true,i}))];
 const cover=(c,v=0,w=400)=>{const p=pics(c,w)[0];return p?`<img src="${esc(p.src)}" alt="Ảnh ${esc(c.name)}" loading="lazy">`:scene(c,v)};
 async function shrink(file){const url=URL.createObjectURL(file);try{const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});const k=Math.min(1,900/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',.72)}finally{URL.revokeObjectURL(url)}}
 async function addPhotos(id,files){let n=0;for(const f of [...files].slice(0,6)){if(!f.type.startsWith('image/'))continue;let d;try{d=await shrink(f)}catch(e){toast('Không đọc được ảnh '+f.name);continue}
  (photos[id]=photos[id]||[]).push(d);if(!savePhotos()){photos[id].pop();toast('Bộ nhớ trình duyệt đã đầy, không lưu thêm ảnh được');break}n++}
  if(n)toast('Đã thêm '+n+' ảnh');render();if($('#dlg').open&&st.dlg===id)openDlg(id)}
-function gallery(c){const ps=pics(c,1000);const sl=ps.map(p=>({h:`<img src="${esc(p.src)}" alt="Ảnh ${esc(c.name)}">`,cap:p.g?null:p.own?'Ảnh bạn thêm':'Ảnh quán',capH:p.g?'Ảnh: '+(by(p.a)||'Google')+' · Google Maps':null,own:p.own,i:p.i})).concat(['Không gian','Đồ uống','Góc ngồi'].map((n,v)=>({h:scene(c,v),cap:n+' · ảnh minh họa'})));
+function gallery(c){const ps=pics(c,1000);const sl=ps.map(p=>({h:`<img src="${esc(p.src)}" alt="Ảnh ${esc(c.name)}">`,cap:p.g?null:p.up?(p.k==='menu'?'Menu':'Ảnh quán'):p.own?'Ảnh bạn thêm':'Ảnh quán',capH:p.g?'Ảnh: '+(by(p.a)||'Google')+' · Google Maps':null,own:p.own,i:p.i})).concat(['Không gian','Đồ uống','Góc ngồi'].map((n,v)=>({h:scene(c,v),cap:n+' · ảnh minh họa'})));
  $('#dGal').innerHTML=`<div class="rail" id="gRail" tabindex="0" aria-label="Ảnh ${esc(c.name)}">${sl.map((x,k)=>`<div class="slide">${x.h}<span class="cap">${k+1}/${sl.length} · ${x.capH||esc(x.cap)}${x.own?` <button type="button" data-delimg="${esc(c.id)}|${x.i}">Xóa ảnh</button>`:''}</span></div>`).join('')}</div><div class="arrows"><button type="button" data-rail="-1" aria-label="Ảnh trước">‹</button><button type="button" data-rail="1" aria-label="Ảnh sau">›</button></div>`;
  $('#dDots').innerHTML=sl.map((x,k)=>`<button type="button" data-slide="${k}" aria-label="Xem ảnh ${k+1}" aria-current="${k===0}">${x.h}</button>`).join('');
  const r=$('#gRail');r.addEventListener('scroll',()=>{const k=Math.round(r.scrollLeft/r.clientWidth);document.querySelectorAll('#dDots button').forEach((b,j)=>b.setAttribute('aria-current',j===k))},{passive:true})}
@@ -479,10 +490,11 @@ async function loadPlaces(){const list=all().filter(c=>!c.mine);let i=0;
   try{const r=await fetch('/api/place?'+q);if(r.ok){st.g[c.id]=await r.json();later()}}catch(e){}}};
  await Promise.all([one(),one(),one(),one()]);
  window.__pids=Object.fromEntries(Object.entries(st.g).map(([k,v])=>[k,v.pid]))}
-function boot(){fetch('/api/config').then(r=>r.ok?r.json():Promise.reject()).then(cfg=>{
+function boot(){const cafes=fetch('/api/cafes').then(r=>r.ok?r.json():[]).then(l=>{if(Array.isArray(l)&&l.length){BASE.splice(0,BASE.length,...l.map(c=>({t:[],f:[],p:[35,65],o:'07:00',cl:'22:00',...c})));render();route()}}).catch(()=>{});
+ fetch('/api/config').then(r=>r.ok?r.json():Promise.reject()).then(cfg=>{
   if(cfg.mapsKey)loadGoogle(cfg.mapsKey);else initMap();
   if(cfg.places){document.querySelectorAll('#topTog,[data-sg="top"],#sort option[value="rating"],#sort option[value="best"]').forEach(e=>e.hidden=false);
-   $('#dataNote').textContent='Ảnh, điểm đánh giá và giờ mở cửa lấy từ Google Maps; giá là ước tính.';loadPlaces()}
+   $('#dataNote').textContent='Ảnh, điểm đánh giá và giờ mở cửa lấy từ Google Maps; giá là ước tính.';cafes.then(loadPlaces)}
  }).catch(()=>initMap())}
 function pickAt(lat,lng){if(!st.pickFor)return;
   if(st.pickFor==='me'){setMe(lat,lng,'điểm bạn chọn trên bản đồ');toast('Đã đặt vị trí của bạn')}
@@ -499,8 +511,8 @@ function hot(id,fly){st.hot=id;document.querySelectorAll('.cafe').forEach(e=>e.c
 function openDlg(id){const c=all().find(x=>x.id===id);if(!c)return;c.km=st.me?km(st.me,c):null;
  st.dlg=id;gallery(c);
  $('#dBody').innerHTML=`<h2 id="dName">${esc(c.name)}</h2><p>${esc(c.d||'Quán do bạn thêm.')}</p>
- <dl class="kv"><dt>Địa chỉ</dt><dd>${esc(c.addr)}, ${esc(ar(c.area)?.name||'')}</dd>${G(c)?.rating?`<dt>Đánh giá</dt><dd>${rateHtml(c)} trên Google Maps${G(c).uri?` · <a href="${esc(G(c).uri)}" target="_blank" rel="noopener">Xem đánh giá</a>`:''}</dd>`:''}<dt>Giờ mở</dt><dd>${G(c)?.hours?`<span class="${isOpen(c)?'open':'closed'}">${isOpen(c)?'Đang mở':'Đã đóng'}</span><ul class="hrs">${G(c).hours.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>`:`${esc(c.o)}–${esc(c.cl)} · <span class="${isOpen(c)?'open':'closed'}">${isOpen(c)?'Đang mở':'Đã đóng'}</span>`}</dd><dt>Giá</dt><dd>${esc(c.p[0])}.000–${esc(c.p[1])}.000 đ một ly (ước tính)</dd>${c.km!=null?`<dt>Cách bạn</dt><dd>${fmtKm(c.km)} (đường chim bay)</dd>`:''}<dt>Chủ đề</dt><dd>${c.t.map(x=>esc(th(x).name)).join(', ')}</dd>${c.f?.length?`<dt>Tiện ích</dt><dd>${c.f.map(esc).join(' · ')}</dd>`:''}</dl>
- <div class="acts"><a class="btn red big" href="${dirUrl(c)}" target="_blank" rel="noopener">Chỉ đường bằng Google Maps</a><a class="btn big" href="${viewUrl(c)}" target="_blank" rel="noopener">Mở trên Google Maps</a><label class="btn big upl">Thêm ảnh của bạn<input type="file" accept="image/*" multiple data-up="${esc(c.id)}" aria-label="Thêm ảnh cho ${esc(c.name)}"></label><button class="btn big" type="button" data-copy="${esc(c.id)}">Sao chép địa chỉ</button><button class="btn big save" type="button" data-save="${esc(c.id)}" aria-pressed="${saved.has(c.id)}">${saved.has(c.id)?'Đã lưu':'Lưu quán'}</button>${c.mine?`<button class="btn big" type="button" data-del="${esc(c.id)}">Xóa quán</button>`:''}</div>`;
+ <dl class="kv"><dt>Địa chỉ</dt><dd>${esc(c.addr)}, ${esc(ar(c.area)?.name||'')}</dd>${G(c)?.rating?`<dt>Đánh giá</dt><dd>${rateHtml(c)} trên Google Maps${G(c).uri?` · <a href="${esc(G(c).uri)}" target="_blank" rel="noopener">Xem đánh giá</a>`:''}</dd>`:''}<dt>Giờ mở</dt><dd>${G(c)?.hours?`<span class="${isOpen(c)?'open':'closed'}">${isOpen(c)?'Đang mở':'Đã đóng'}</span><ul class="hrs">${G(c).hours.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>`:`${esc(c.o)}–${esc(c.cl)} · <span class="${isOpen(c)?'open':'closed'}">${isOpen(c)?'Đang mở':'Đã đóng'}</span>`}</dd><dt>Giá</dt><dd>${esc(c.p[0])}.000–${esc(c.p[1])}.000 đ một ly (ước tính)</dd>${c.km!=null?`<dt>Cách bạn</dt><dd>${fmtKm(c.km)} (đường chim bay)</dd>`:''}<dt>Chủ đề</dt><dd>${c.t.map(x=>esc(th(x).name)).join(', ')}</dd>${c.f?.length?`<dt>Tiện ích</dt><dd>${c.f.map(esc).join(' · ')}</dd>`:''}${c.ideal?.length?`<dt>Lý tưởng cho</dt><dd>${c.ideal.map(esc).join(' · ')}</dd>`:''}${c.drink?`<dt>Nên thử</dt><dd>${esc(c.drink)}</dd>`:''}${c.park?`<dt>Gửi xe</dt><dd>${esc(c.park)}</dd>`:''}${c.ig?`<dt>Instagram</dt><dd><a href="https://www.instagram.com/${encodeURIComponent(c.ig)}/" target="_blank" rel="noopener">@${esc(c.ig)}</a></dd>`:''}</dl>${c.story?`<h3 class="dh">Chuyện về quán</h3><div class="story">${c.story.split(/\n\s*\n/).map(x=>`<p>${esc(x)}</p>`).join('')}</div>`:''}
+ <div class="acts"><a class="btn red big" href="${dirUrl(c)}" target="_blank" rel="noopener">Chỉ đường bằng Google Maps</a><a class="btn big" href="${viewUrl(c)}" target="_blank" rel="noopener">Mở trên Google Maps</a><label class="btn big upl">Thêm ảnh của bạn<input type="file" accept="image/*" multiple data-up="${esc(c.id)}" aria-label="Thêm ảnh cho ${esc(c.name)}"></label><button class="btn big" type="button" data-copy="${esc(c.id)}">Sao chép địa chỉ</button><button class="btn big save" type="button" data-save="${esc(c.id)}" aria-pressed="${saved.has(c.id)}">${saved.has(c.id)?'Đã lưu':'Lưu quán'}</button>${c.mine?`<button class="btn big" type="button" data-del="${esc(c.id)}">Xóa quán</button>`:''}</div>${(()=>{const sim=all().filter(x=>x.id!==c.id&&x.t.some(t=>c.t.includes(t))).slice(0,8);return sim.length?`<h3 class="dh">Cùng vibe</h3><div class="sim">${sim.map(x=>`<button type="button" data-open="${esc(x.id)}">${cover(x,0,200)}<b>${esc(x.name)}</b><small>${esc(ar(x.area)?.name||'')}</small></button>`).join('')}</div>`:''})()}`;
  const d=$('#dlg');if(!d.open)d.showModal()}
 
 function setMe(lat,lng,label){st.me={lat,lng,label};store.set('gq-me',st.me);st.sort='near';$('#sort').value='near';$('#picker').classList.remove('on');render()}
