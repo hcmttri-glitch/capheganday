@@ -96,7 +96,7 @@ dialog::backdrop{background:#140b07a6}
 </style>
 </head>
 <body>
-<header><div class="in"><b>Cà Phê Gần Đây · Quản lý quán</b><span class="sp"></span><a href="/" class="hide-s" target="_blank" rel="noopener">Xem web</a><button type="button" id="logout" hidden>Đăng xuất</button></div></header>
+<header><div class="in"><b>Cà Phê Gần Đây · Quản lý quán</b><span class="sp"></span><a href="/" class="hide-s" target="_blank" rel="noopener">Xem web</a><button type="button" id="rvBtn" hidden>Phản hồi khách</button> <button type="button" id="logout" hidden>Đăng xuất</button></div></header>
 
 <section id="loginView" hidden>
   <form class="panel login" id="loginForm">
@@ -206,6 +206,7 @@ dialog::backdrop{background:#140b07a6}
   </div>
 </main>
 
+<dialog id="rvDlg" style="max-width:680px;width:calc(100% - 24px)"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><h2 style="margin:0;font-size:20px">Phản hồi của khách</h2><span class="sp" style="flex:1"></span><button class="btn sm" type="button" id="rvClose">Đóng</button></div><p style="margin:0 0 10px;color:var(--mute);font-size:14px">Phản hồi mới chỉ hiện trên web sau khi bạn bấm Duyệt.</p><div id="rvItems"></div></dialog>
 <dialog id="confirm"><p id="cText" style="margin-top:0"></p><div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" type="button" value="no" id="cNo">Hủy</button><button class="btn red" type="button" id="cYes">Xóa</button></div></dialog>
 <div class="toast" id="toast" role="status"></div>
 
@@ -229,9 +230,9 @@ async function api(method,url,body,form){
  if(r.status===401){showLogin();throw new Error('Cần đăng nhập lại.')}
  if(!r.ok)throw new Error(d.error||('Lỗi '+r.status));return d}
 
-function showLogin(){$('#app').hidden=true;$('#logout').hidden=true;$('#loginView').hidden=false;setTimeout(()=>$('#pw').focus(),50)}
+function showLogin(){$('#app').hidden=true;$('#logout').hidden=true;$('#rvBtn').hidden=true;$('#loginView').hidden=false;setTimeout(()=>$('#pw').focus(),50)}
 async function start(){try{list=await api('GET','/api/admin/cafes')}catch(e){if(!$('#loginView').hidden)return;$('#loginView').hidden=false;$('#loginErr').textContent=e.message;return}
- $('#loginView').hidden=true;$('#app').hidden=false;$('#logout').hidden=false;renderList();
+ $('#loginView').hidden=true;$('#app').hidden=false;$('#logout').hidden=false;$('#rvBtn').hidden=false;loadRv().catch(()=>{});renderList();
  const want=location.hash.slice(1);const c=list.find(x=>x.id===want);c?edit(c):blank();initPick()}
 
 function renderList(){const q=fold($('#q').value.trim());const r=list.filter(c=>!q||fold(c.name+' '+c.addr+' '+c.id).includes(q));
@@ -295,6 +296,15 @@ function parseLink(s){const m=s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||s.match
 
 // events
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#loginErr').textContent='';try{await api('POST','/api/admin/login',{password:$('#pw').value});$('#pw').value='';start()}catch(err){$('#loginErr').textContent=err.message}});
+async function loadRv(){const l=await api('GET','/api/admin/reviews');const nm=id=>list.find(c=>c.id===id)?.name||id;const w=l.filter(r=>!r.ok).length;
+ $('#rvBtn').textContent='Phản hồi khách'+(w?' ('+w+' chờ duyệt)':'');
+ $('#rvItems').innerHTML=l.length?l.map(r=>`<div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;${r.ok?'':'background:color-mix(in srgb,var(--red) 7%,var(--card))'}"><b>${esc(r.name)}</b> <span style="color:#b7791f">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</span> <small style="color:var(--mute)">· ${esc(nm(r.cafe_id))} · ${new Date(r.at).toLocaleString('vi-VN')} · ${r.ok?'Đang hiện':'Chờ duyệt'}</small><p style="margin:6px 0;white-space:pre-line">${esc(r.text)}</p><div style="display:flex;gap:8px">${r.ok?`<button class="btn sm" type="button" data-rv="${r.id}" data-rvok="0">Ẩn</button>`:`<button class="btn sm red" type="button" data-rv="${r.id}" data-rvok="1">Duyệt</button>`}<button class="btn sm" type="button" data-rvdel="${r.id}">Xóa</button></div></div>`).join(''):'<p>Chưa có phản hồi nào.</p>';return l}
+$('#rvBtn').addEventListener('click',async()=>{try{await loadRv();$('#rvDlg').showModal()}catch(e){toast(e.message)}});
+$('#rvClose').addEventListener('click',()=>$('#rvDlg').close());
+$('#rvItems').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{
+ if(b.dataset.rv){await api('PATCH','/api/admin/reviews/'+b.dataset.rv,{ok:b.dataset.rvok==='1'});toast(b.dataset.rvok==='1'?'Đã duyệt, phản hồi sẽ hiện trên web':'Đã ẩn phản hồi')}
+ else if(b.dataset.rvdel){$('#rvDlg').close();const y=await ask('Xóa hẳn phản hồi này? Không khôi phục được.');if(y){await api('DELETE','/api/admin/reviews/'+b.dataset.rvdel,{});toast('Đã xóa phản hồi')}$('#rvDlg').showModal()}
+ await loadRv()}catch(err){toast(err.message)}});
 $('#logout').addEventListener('click',async()=>{try{await api('POST','/api/admin/logout',{})}catch(e){}showLogin()});
 $('#q').addEventListener('input',renderList);
 $('#items').addEventListener('click',async e=>{const b=e.target.closest('[data-id]');if(!b)return;if(dirty&&!(await ask('Bỏ các thay đổi chưa lưu?')))return;edit(list.find(c=>c.id===b.dataset.id))});
