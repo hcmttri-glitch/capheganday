@@ -288,6 +288,15 @@ dialog.sheet form{display:flex;flex-direction:column;max-height:88svh}
 .sfoot{display:flex;gap:10px;padding:12px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .sfoot .btn{flex:1;min-height:48px;border-radius:14px}
 .tabbar{display:none}
+/* Trang riêng */
+.pg{display:none}
+body[data-page=home] .pg[data-pgs~=home],body[data-page=map] .pg[data-pgs~=map],body[data-page=km] .pg[data-pgs~=km],body[data-page=top] .pg[data-pgs~=top],body[data-page=saved] .pg[data-pgs~=saved],body[data-page=add] .pg[data-pgs~=add]{display:block}
+section.pg{border-top:0;min-height:60svh}
+section.pg h1,.sghead h1{font-size:clamp(26px,3.2vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px}
+nav.main a[aria-current=page]{background:var(--acc);color:var(--bg)}
+.tabbar a[aria-current=page]{color:var(--ink)}
+.tabbar a[aria-current=page] svg{background:color-mix(in srgb,var(--red) 16%,transparent)}
+#addMapSlot .mapbox{position:relative;top:0;height:360px;min-height:0;margin:0}
 /* Khuyến mãi */
 .kmb{position:absolute;left:10px;top:42px;z-index:1;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;display:flex;align-items:center;gap:4px}
 .kmlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
@@ -308,8 +317,6 @@ dialog.sheet form{display:flex;flex-direction:column;max-height:88svh}
  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:1500;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
  .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:600;text-decoration:none;color:var(--mute);padding:2px 0;position:relative}
  .tabbar a svg{width:44px;height:28px;padding:3px 11px;border-radius:14px}
- .tabbar a[aria-current=true]{color:var(--ink)}
- .tabbar a[aria-current=true] svg{background:color-mix(in srgb,var(--red) 16%,transparent)}
  .tabbar .badge{position:absolute;top:-2px;left:calc(50% + 6px);margin:0;font-size:11px;min-width:18px}
  body{padding-bottom:78px}
  .toast{bottom:92px}
@@ -333,20 +340,20 @@ dialog.sheet form{display:flex;flex-direction:column;max-height:88svh}
 </head>
 <body>
 <header class="top"><div class="wrap"><div class="hdr">
-  <a class="logo" href="#kham-pha" aria-label="Cà Phê Gần Đây – trang chủ">
+  <a class="logo" href="/" data-link aria-label="Cà Phê Gần Đây – trang chủ">
     <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M6 9h18l-2 4H8z" fill="#e5402a"/><rect x="5" y="6" width="20" height="4" rx="2" fill="#ff6a50"/><path d="M9 13l-2 13M21 13l2 13M10 20h10" stroke="#e5402a" stroke-width="2.4" stroke-linecap="round"/></svg>
     Cà Phê Gần Đây</a>
   <nav class="main" aria-label="Chính">
-    <a href="#kham-pha">Khám phá</a>
-    <a href="#khuyen-mai">Khuyến mãi</a>
-    <a href="#top-10">Top 10</a>
-    <a href="#ket-qua" data-view="map">Bản đồ</a>
-    <a href="#da-luu">Đã lưu<span class="badge" id="savedN">0</span></a>
-    <a href="#them-quan">Thêm quán</a>
+    <a href="/" data-link data-pg="home">Trang chủ</a>
+    <a href="/khuyenmai" data-link data-pg="km">Khuyến mãi</a>
+    <a href="/top10" data-link data-pg="top">Top 10</a>
+    <a href="/ban-do" data-link data-pg="map">Bản đồ</a>
+    <a href="/da-luu" data-link data-pg="saved">Đã lưu<span class="badge" id="savedN">0</span></a>
+    <a href="/them-quan" data-link data-pg="add">Thêm quán</a>
   </nav>
 </div></div></header>
 
-<div class="hero" id="kham-pha"><div class="wrap">
+<div class="hero pg" data-pgs="home map" id="kham-pha"><div class="wrap">
   <h1>Tìm quán hợp gu hôm nay</h1>
   <form class="search" id="searchForm" role="search">
     <label for="q"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -366,7 +373,7 @@ dialog.sheet form{display:flex;flex-direction:column;max-height:88svh}
   </div>
 </div></div>
 
-<main class="wrap res" id="ket-qua">
+<main class="wrap res pg" data-pgs="home map" id="ket-qua">
   <div class="rbar">
     <span class="count" id="count" aria-live="polite"></span>
     <select class="sel" id="sort" aria-label="Sắp xếp">
@@ -385,26 +392,27 @@ dialog.sheet form{display:flex;flex-direction:column;max-height:88svh}
   <p class="note" id="dataNote">Các quán được chọn từ 4,5 sao trở lên trên Google Maps. Bấm vào quán để xem điểm và đánh giá mới nhất.</p>
 </main>
 
-<section class="band" id="khuyen-mai" aria-labelledby="kmT"><div class="wrap">
-  <h2 id="kmT">Khuyến mãi đang chạy</h2>
+<section class="band pg" data-pgs="km" id="khuyen-mai" aria-labelledby="kmT"><div class="wrap">
+  <h1 id="kmT">Khuyến mãi đang chạy</h1>
   <p class="sub" id="kmSub">Các quán đang có chương trình ưu đãi. Bấm vào để xem chi tiết và thời gian áp dụng.</p>
   <div class="kmlist" id="kmList"></div>
 </div></section>
 
-<section class="band topband" id="top-10" aria-labelledby="topT" hidden><div class="wrap">
-  <div class="sghead"><div class="grow"><h2 id="topT">Top 10 quán</h2><p id="topWhy"></p></div>
+<section class="band topband pg" data-pgs="top" id="top-10" aria-labelledby="topT" hidden><div class="wrap">
+  <div class="sghead"><div class="grow"><h1 id="topT">Top 10 quán</h1><p id="topWhy"></p></div>
     <div class="tabs" id="topTabs" role="group" aria-label="Chọn bảng xếp hạng"></div></div>
   <ol class="toplist" id="topList"></ol>
+  <p class="empty" id="topEmpty" hidden>Bảng xếp hạng đang được cập nhật.</p>
 </div></section>
 
-<section class="band" id="da-luu"><div class="wrap">
-  <h2>Quán đã lưu</h2>
+<section class="band pg" data-pgs="saved" id="da-luu"><div class="wrap">
+  <h1>Quán đã lưu</h1>
   <p class="sub">Bấm hình đánh dấu trên ảnh quán để gom vào đây. Danh sách lưu trong trình duyệt này.</p>
   <div id="savedList"></div>
 </div></section>
 
-<section class="band contrib" id="them-quan"><div class="wrap">
-  <h2>Thêm quán bạn yêu thích</h2>
+<section class="band contrib pg" data-pgs="add" id="them-quan"><div class="wrap">
+  <h1>Thêm quán bạn yêu thích</h1>
   <p class="sub">Điền thông tin, rồi bấm “Chọn trên bản đồ” và chạm vào vị trí quán. Quán mới hiện ngay trên máy của bạn.</p>
   <form class="add" id="addForm">
     <label>Tên quán<input id="fName" required maxlength="60"></label>
@@ -416,6 +424,7 @@ dialog.sheet form{display:flex;flex-direction:column;max-height:88svh}
     <label>Mở cửa<input id="fOpen" type="time" value="07:00"></label>
     <label>Đóng cửa<input id="fClose" type="time" value="22:00"></label>
     <label class="full">Ảnh quán (tùy chọn, tối đa 6 ảnh)<input id="fImg" type="file" accept="image/*" multiple style="padding-top:10px"></label>
+    <div class="full" id="addMapSlot"></div>
     <div class="full pickpt"><button class="btn" type="button" id="fPick">Chọn trên bản đồ</button><span id="fPt">Chưa chọn vị trí, sẽ dùng tâm khu vực.</span></div>
     <div class="full acts"><button class="btn red big" type="submit">Thêm quán</button><span class="msg" id="fMsg" aria-live="polite"></span></div>
   </form>
@@ -423,15 +432,15 @@ dialog.sheet form{display:flex;flex-direction:column;max-height:88svh}
 
 <footer><div class="wrap">
   <div><b>Cà Phê Gần Đây</b> · capheganday.com<br>Quán cà phê hợp gu ở Sài Gòn.</div>
-  <div><a href="#them-quan">Thêm quán bạn yêu thích</a><br>Chỉ đường, điểm đánh giá: Google Maps.<br>Nền bản đồ © OpenStreetMap contributors.</div>
+  <div><a href="/them-quan" data-link>Thêm quán bạn yêu thích</a><br>Chỉ đường, điểm đánh giá: Google Maps.<br>Nền bản đồ © OpenStreetMap contributors.</div>
 </div></footer>
 
 <nav class="tabbar" aria-label="Điều hướng nhanh">
-  <a href="#kham-pha" data-tab="kham-pha" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Khám phá</a>
-  <a href="#khuyen-mai" data-tab="khuyen-mai"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8c-2-4-6-4-6-1.5S10 8 12 8zM12 8c2-4 6-4 6-1.5S14 8 12 8z"/></svg>Khuyến mãi</a>
-  <a href="#top-10" data-tab="top-10"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Top 10</a>
-  <a href="#ket-qua" data-tab="map" data-view="map"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Bản đồ</a>
-  <a href="#da-luu" data-tab="da-luu"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 5.8-8 11-8 11z"/></svg>Đã lưu<span class="badge" id="savedN2" hidden>0</span></a>
+  <a href="/" data-link data-pg="home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Trang chủ</a>
+  <a href="/khuyenmai" data-link data-pg="km"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8c-2-4-6-4-6-1.5S10 8 12 8zM12 8c2-4 6-4 6-1.5S14 8 12 8z"/></svg>Khuyến mãi</a>
+  <a href="/top10" data-link data-pg="top"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Top 10</a>
+  <a href="/ban-do" data-link data-pg="map"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Bản đồ</a>
+  <a href="/da-luu" data-link data-pg="saved"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 5.8-8 11-8 11z"/></svg>Đã lưu<span class="badge" id="savedN2" hidden>0</span></a>
 </nav>
 
 <dialog id="fdlg" class="sheet" aria-labelledby="fT"><form method="dialog">
@@ -628,7 +637,7 @@ function rowCard(c,i){const op=isOpen(c),sv=saved.has(c.id);
 let map=null,layer=null,meMk=null,markers={};
 const TIMES=[['','Mọi giờ'],['open','Đang mở'],['early','Mở sớm, trước 7h'],['late','Mở khuya, sau 23h'],['24h','Mở 24 giờ']];
 const PRICES=[['','Mọi mức giá'],['0-30','Dưới 30k'],['30-50','30k–50k'],['50-80','50k–80k'],['80-9999','Trên 80k']];
-st.view=['grid','list','map'].includes(store.get('gq-view','grid'))?store.get('gq-view','grid'):'grid';st.lim=12;
+st.view=['grid','list'].includes(store.get('gq-view2','grid'))?store.get('gq-view2','grid'):'grid';st.page='home';st.lim=12;
 function renderPills(){const P=(arr,k,cur)=>arr.map(([v,n])=>`<button class="pill" type="button" data-fk="${k}" data-fv="${v}" aria-pressed="${(cur||'')===v}">${n}</button>`).join('');
  $('#pTime').innerHTML=P(TIMES,'time',st.time);$('#pPrice').innerHTML=P(PRICES,'price',st.price);
  $('#pTheme').innerHTML=P([['','Mọi không gian'],...THEMES.map(t=>[t.id,t.name])],'theme',st.theme);
@@ -652,10 +661,17 @@ function render(){const r=filtered();
  if(map)drawPins(r);else if(gmap)gDraw(r)}
 function renderPromos(){const P=all().filter(promoOn).sort((a,b)=>(a.promo.to||'9999').localeCompare(b.promo.to||'9999'));
  $('#kmList').innerHTML=P.length?P.map(c=>`<button class="kmc" type="button" data-open="${esc(c.id)}"><span class="th">${cover(c,0,200)}</span><span><b>${esc(c.promo.t)}</b><span class="nm">${esc(c.name)} · ${esc(ar(c.area)?.name||'')}</span>${promoWhen(c.promo)?`<small>${promoWhen(c.promo)}</small>`:''}</span></button>`).join(''):'<div class="empty" style="grid-column:1/-1">Chưa có chương trình khuyến mãi nào. Chúng tôi sẽ cập nhật sớm.</div>'}
-function setView(v){st.view=v;store.set('gq-view',v);
+function setView(v){st.view=v;if(v!=='map')store.set('gq-view2',v);
  document.querySelectorAll('.views [data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
- $('#mapbox').hidden=v!=='map';$('#list').hidden=v==='map';render();
+ $('#mapbox').hidden=v!=='map'&&st.page!=='add';$('#list').hidden=v==='map';render();
  if(v==='map')setTimeout(()=>{lastSig='';if(map){map.invalidateSize();drawPins(filtered())}else if(gmap)gDraw(filtered())},60)}
+const PAGES={'/':['home','Cà Phê Gần Đây – Quán cà phê gần bạn ở Sài Gòn'],'/ban-do':['map','Bản đồ quán cà phê – Cà Phê Gần Đây'],'/khuyenmai':['km','Khuyến mãi quán cà phê – Cà Phê Gần Đây'],'/top10':['top','Top 10 quán cà phê – Cà Phê Gần Đây'],'/da-luu':['saved','Quán đã lưu – Cà Phê Gần Đây'],'/them-quan':['add','Thêm quán – Cà Phê Gần Đây']};
+function applyPath(top=true){const path=location.pathname.replace(/\/+$/,'')||'/';const[pg,title]=PAGES[path]||PAGES['/'];const prev=st.page;st.page=pg;document.body.dataset.page=pg;document.title=title;
+ document.querySelectorAll('[data-pg]').forEach(a=>a.dataset.pg===pg?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ const mb=$('#mapbox');if(pg==='add'){$('#addMapSlot').append(mb);mb.hidden=false}else if(mb.parentElement.id==='addMapSlot'){$('#list').before(mb)}
+ if(pg==='map')setView('map');else if(pg==='home'&&st.view==='map')setView(store.get('gq-view2','grid'));else setView(st.view);
+ if(top&&prev!==pg)scrollTo(0,0)}
+function go(path,replace){if(path!==location.pathname){history[replace?'replaceState':'pushState'](null,'',path)}applyPath(true)}
 function showPicker(){$('#picker').classList.add('on');$('#locBox').hidden=false}
 
 const popHtml=c=>`<div class="pop"><b>${esc(c.name)}</b>${esc(c.addr)}<br>${G(c)?.rating?'★ '+G(c).rating.toFixed(1).replace('.',',')+' · ':''}${prTxt(c)?prTxt(c)+' · ':''}${isOpen(c)?'Đang mở':'Đã đóng'}${c.km!=null?' · '+fmtKm(c.km):''}<br><a href="${dirUrl(c)}" target="_blank" rel="noopener">Chỉ đường Google Maps</a> · <a href="#quan-${esc(c.id)}">Chi tiết</a></div>`;
@@ -707,8 +723,8 @@ function hot(id,fly){st.hot=id;document.querySelectorAll('.cafe,.gc').forEach(e=
 
 const BOARDS=[['interest','Được quan tâm','Nhiều người xem nhất trên Cà Phê Gần Đây 30 ngày qua.'],['trend','Xu hướng','Lượt xem tăng nhanh nhất 7 ngày qua.'],['try','Nên thử','Cà Phê Gần Đây chọn: đáng ghé ít nhất một lần.']];
 function boardIds(k){const ids=st.top10?.[k]||[];return ids.map(id=>all().find(c=>c.id===id)).filter(Boolean)}
-function renderTop(){const box=$('#top-10');if(!st.top10){box.hidden=true;return}
- const av=BOARDS.filter(b=>boardIds(b[0]).length);if(!av.length){box.hidden=true;return}
+function renderTop(){const box=$('#top-10');box.hidden=false;$('#topEmpty').hidden=true;if(!st.top10){$('#topEmpty').hidden=false;return}
+ const av=BOARDS.filter(b=>boardIds(b[0]).length);if(!av.length){$('#topEmpty').hidden=false;return}
  if(!av.some(b=>b[0]===st.board))st.board=av[Math.floor(Math.random()*av.length)][0];
  const b=BOARDS.find(x=>x[0]===st.board);box.hidden=false;
  $('#topT').textContent='Top 10 · '+b[1];$('#topWhy').textContent=b[2];
@@ -763,22 +779,23 @@ $('#fdlg').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentT
 $('#openBtn').addEventListener('click',()=>{st.time=st.time==='open'?'':'open';st.lim=12;render()});
 $('#kmTog').addEventListener('click',()=>{st.promo=!st.promo;st.lim=12;render()});
 $('#moreBtn').addEventListener('click',()=>{st.lim+=12;render()});
-document.addEventListener('click',e=>{const v=e.target.closest('[data-view]');if(v){setView(v.dataset.view);if(v.tagName==='BUTTON')return}
- const t=e.target.closest('.tabbar a');if(t)document.querySelectorAll('.tabbar a').forEach(a=>a.setAttribute('aria-current',a===t))});
+document.addEventListener('click',e=>{const v=e.target.closest('button[data-view]');if(v){const w=v.dataset.view;if(w==='map')go('/ban-do');else{if(st.page==='map')go('/',true);setView(w)}return}
+ const a=e.target.closest('a[data-link]');if(a&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&e.button===0){e.preventDefault();go(a.getAttribute('href'))}});
+addEventListener('popstate',()=>{applyPath(false);route()});
 $('#topTog').addEventListener('click',e=>{st.top=!st.top;e.currentTarget.setAttribute('aria-pressed',st.top);render()});
 $('#area').addEventListener('change',e=>{st.area=e.target.value;st.lim=12;render()});
 $('#sort').addEventListener('change',e=>{st.sort=e.target.value;if(st.sort==='near'&&!st.me)toast('Chọn vị trí để xếp theo khoảng cách');render()});
 $('#dClose').addEventListener('click',()=>$('#dlg').close());
-$('#dlg').addEventListener('close',()=>{if(location.hash.startsWith('#quan-'))history.replaceState(null,'',location.pathname+location.search+'#kham-pha')});
+$('#dlg').addEventListener('close',()=>{if(location.hash.startsWith('#quan-'))history.replaceState(null,'',location.pathname+location.search)});
 $('#dlg').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-open]');if(!b)return;const D=b.dataset;
  if(D.fk){const k=D.fk,v=D.fv;st[k]=k==='theme'?(v||null):v;st.lim=12;render()}
  else if(D.open){openDlg(D.open)}
  else if(D.save){saved.has(D.save)?saved.delete(D.save):saved.add(D.save);store.set('gq-saved',[...saved]);toast(saved.has(D.save)?'Đã lưu quán':'Đã bỏ lưu');render();if($('#dlg').open)openDlg(D.save)}
- else if(D.fly){$('#dlg').open&&$('#dlg').close();setView('map');$('#ket-qua').scrollIntoView();setTimeout(()=>hot(D.fly,true),120)}
- else if(D.theme!==undefined){st.theme=D.theme&&st.theme!==D.theme?D.theme:null;render();if(b.classList.contains('theme'))$('#kham-pha').scrollIntoView()}
- else if(D.goarea){const a=ar(D.goarea);st.area='';$('#area').value='';setMe(a.lat,a.lng,'trung tâm '+a.name);$('#kham-pha').scrollIntoView()}
- else if(D.me){if(D.me==='map'){st.pickFor='me';setView('map');$('#map').style.cursor='crosshair';toast('Chạm lên bản đồ để đặt vị trí');$('#mapbox').scrollIntoView({block:'center'})}else{const a=ar(D.me);setMe(a.lat,a.lng,'trung tâm '+a.name)}}
+ else if(D.fly){$('#dlg').open&&$('#dlg').close();go('/ban-do');setTimeout(()=>hot(D.fly,true),120)}
+ else if(D.theme!==undefined){st.theme=D.theme&&st.theme!==D.theme?D.theme:null;render();if(b.classList.contains('theme'))go('/')}
+ else if(D.goarea){const a=ar(D.goarea);st.area='';$('#area').value='';setMe(a.lat,a.lng,'trung tâm '+a.name);go('/')}
+ else if(D.me){if(D.me==='map'){st.pickFor='me';go('/ban-do');$('#map').style.cursor='crosshair';toast('Chạm lên bản đồ để đặt vị trí');$('#mapbox').scrollIntoView({block:'center'})}else{const a=ar(D.me);setMe(a.lat,a.lng,'trung tâm '+a.name)}}
  else if(D.copy){const c=all().find(x=>x.id===D.copy);const t=c.name+', '+c.addr+', '+(ar(c.area)?.name||'')+', TP. Hồ Chí Minh';navigator.clipboard?.writeText(t).then(()=>toast('Đã sao chép địa chỉ'),()=>toast(t))}
  else if(D.board){st.board=D.board;renderTop()}
  else if(D.sg){st.sg=D.sg;$('#sgRail').scrollLeft=0;renderSg()}
@@ -789,7 +806,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
  else if(D.pick){showPicker();$('#locBox').scrollIntoView({block:'center'})}
  else if(D.del){delete photos[D.del];savePhotos();mine=mine.filter(x=>x.id!==D.del);store.set('gq-mine',mine);saved.delete(D.del);store.set('gq-saved',[...saved]);$('#dlg').close();toast('Đã xóa quán');render()}
  else if(b.id==='reset'||b.id==='fReset'){st.q='';st.theme=null;st.area='';st.time='';st.price='';st.top=false;st.promo=false;$('#topTog').setAttribute('aria-pressed','false');st.lim=12;$('#q').value='';$('#area').value='';render()}});
-$('#fPick').addEventListener('click',()=>{st.pickFor='new';setView('map');$('#map').style.cursor='crosshair';$('#mapbox').scrollIntoView({block:'center'});toast('Chạm vào vị trí quán trên bản đồ')});
+$('#fPick').addEventListener('click',()=>{st.pickFor='new';if(map)setTimeout(()=>map.invalidateSize(),50);$('#map').style.cursor='crosshair';$('#mapbox').scrollIntoView({block:'center'});toast('Chạm vào vị trí quán trên bản đồ')});
 $('#addForm').addEventListener('submit',e=>{e.preventDefault();const a=ar($('#fArea').value),lo=+$('#fLo').value||30,hi=Math.max(lo,+$('#fHi').value||lo);
  const pt=st.newPt||{lat:a.lat+(Math.random()-.5)*.004,lng:a.lng+(Math.random()-.5)*.004};
  const c={id:'u'+Date.now().toString(36),name:$('#fName').value.trim(),addr:$('#fAddr').value.trim(),area:a.id,lat:pt.lat,lng:pt.lng,p:[lo,hi],o:$('#fOpen').value||'07:00',cl:$('#fClose').value||'22:00',t:[$('#fTheme').value],f:[],mine:true};
@@ -799,7 +816,7 @@ document.addEventListener('change',e=>{const id=e.target.dataset?.up;if(id&&e.ta
 document.addEventListener('keydown',e=>{const r=e.target.closest?.('.rail');if(!r||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();r.scrollBy({left:(e.key==='ArrowRight'?1:-1)*r.clientWidth*.85,behavior:'smooth'})});
 const route=()=>{const h=location.hash;if(h.startsWith('#quan-'))openDlg(h.slice(6))};
 addEventListener('hashchange',route);
-setView(st.view);boot();route();
+applyPath(false);boot();route();
 setInterval(render,5*60*1000);
 }
 </script>
