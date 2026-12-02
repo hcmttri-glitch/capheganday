@@ -170,6 +170,15 @@ dialog::backdrop{background:#140b07b3}
 .upl{position:relative;overflow:hidden}
 .upl input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
 @media(max-width:600px){.gal .rail{height:200px}.sgimg{height:150px}.sghead .arrows{display:none}.tabs{flex-wrap:nowrap;overflow-x:auto;width:100%}.tabs .tog{flex:none}}
+.rate{white-space:nowrap;font-weight:600}
+.rate b{color:#d9901a}
+.rate i{font-style:normal;color:var(--mute);font-weight:400}
+.attr{font-size:13px;color:var(--mute);margin-top:2px}
+.attr a{color:inherit}
+.cap a{color:#fff}
+.hrs{font-size:15px;margin:0;padding-left:18px}
+.gsrc{font-size:13px;color:var(--mute)}
+[hidden]{display:none!important}
 @media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.mapbox{position:relative;top:0;height:44svh;min-height:300px;order:-1}}
 @media(max-width:600px){header.top .wrap{height:56px}.logo small{display:none}nav.main a{padding:8px}nav.main .hide-s{display:none}.hero p{display:none}.hero h1{margin-bottom:12px}.cafe{grid-template-columns:72px minmax(0,1fr)}.thumb{width:72px;height:72px}form.add{grid-template-columns:minmax(0,1fr)}.dlg-art{height:130px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
@@ -202,7 +211,7 @@ dialog::backdrop{background:#140b07b3}
 
 <section class="wrap sgband" id="goi-y" aria-labelledby="sgT">
   <div class="sghead"><div class="grow"><h2 id="sgT">Gợi ý cho bạn</h2><p id="sgWhy"></p></div>
-    <div class="tabs" id="sgTabs"><button class="tog" type="button" data-sg="now" aria-pressed="true">Hợp giờ này</button><button class="tog" type="button" data-sg="near" aria-pressed="false">Gần bạn</button><button class="tog" type="button" data-sg="taste" aria-pressed="false">Hợp gu đã lưu</button></div>
+    <div class="tabs" id="sgTabs"><button class="tog" type="button" data-sg="now" aria-pressed="true">Hợp giờ này</button><button class="tog" type="button" data-sg="near" aria-pressed="false">Gần bạn</button><button class="tog" type="button" data-sg="top" aria-pressed="false" hidden>Đánh giá cao</button><button class="tog" type="button" data-sg="taste" aria-pressed="false">Hợp gu đã lưu</button></div>
     <div class="arrows"><button type="button" data-rail="-1" aria-label="Gợi ý trước">‹</button><button type="button" data-rail="1" aria-label="Gợi ý sau">›</button></div></div>
   <div class="rail" id="sgRail" tabindex="0" aria-label="Danh sách quán gợi ý"></div>
 </section>
@@ -217,13 +226,14 @@ dialog::backdrop{background:#140b07b3}
     <div class="bar">
       <span class="count" id="count" aria-live="polite"></span>
       <button class="tog" type="button" id="openTog" aria-pressed="false">Đang mở</button>
+      <button class="tog" type="button" id="topTog" aria-pressed="false" hidden>Từ 4,5★</button>
       <select class="sel" id="area" aria-label="Khu vực"></select>
       <select class="sel" id="sort" aria-label="Sắp xếp">
-        <option value="near">Gần nhất</option><option value="cheap">Giá thấp</option><option value="name">Tên A–Z</option>
+        <option value="near">Gần nhất</option><option value="best" hidden>Gần & đánh giá cao</option><option value="rating" hidden>Đánh giá cao</option><option value="cheap">Giá thấp</option><option value="name">Tên A–Z</option>
       </select>
     </div>
     <div class="list" id="list"></div>
-    <p class="note">Dữ liệu mẫu gồm các quán nổi tiếng ở TP.HCM; giá và giờ mở cửa là ước tính, hãy kiểm tra trên Google Maps trước khi đi.</p>
+    <p class="note" id="dataNote">Dữ liệu mẫu gồm các quán nổi tiếng ở TP.HCM; giá và giờ mở cửa là ước tính, hãy kiểm tra trên Google Maps trước khi đi.</p>
   </div>
   <div class="mapbox"><div id="map" role="region" aria-label="Bản đồ quán cà phê"></div><div class="mapnote" id="mapNote">Đang tải bản đồ…</div></div>
 </main>
@@ -263,7 +273,7 @@ dialog::backdrop{background:#140b07b3}
 
 <footer><div class="wrap">
   <div><b>Cà Phê Gần Đây</b> · capheganday.com<br>Bản đồ quán cà phê theo gu, theo khu vực.</div>
-  <div>Chỉ đường do Google Maps cung cấp.<br>Nền bản đồ © OpenStreetMap contributors.</div>
+  <div>Chỉ đường, ảnh, điểm đánh giá và giờ mở cửa: Google Maps.<br>Nền bản đồ © OpenStreetMap contributors.</div>
   <div>Góp ý quán mới: dùng mục <a href="#them-quan">Thêm quán</a>.</div>
 </div></footer>
 
@@ -314,7 +324,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let mine=store.get('gq-mine',[]),saved=new Set(store.get('gq-saved',[]));
-const st={q:'',theme:null,area:'',open:false,sort:'near',me:store.get('gq-me',null),hot:null,pickFor:null};
+const st={g:{},top:false,q:'',theme:null,area:'',open:false,sort:'near',me:store.get('gq-me',null),hot:null,pickFor:null};
 const all=()=>BASE.concat(mine);
 const th=id=>THEMES.find(t=>t.id===id)||THEMES[0];
 const ar=id=>AREAS.find(a=>a.id===id);
@@ -323,10 +333,16 @@ const km=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dg=(b.lng-a.lng)*
 const fmtKm=d=>d<1?Math.round(d*1000/10)*10+' m':d.toFixed(1).replace('.',',')+' km';
 const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
 const nowMin=()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()).split(':').map(Number);return(p[0]%24)*60+p[1]};
-const isOpen=c=>{const n=nowMin(),a=mins(c.o),b=mins(c.cl);return b>a?n>=a&&n<b:n>=a||n<b};
+const vnDay=()=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Ho_Chi_Minh',weekday:'short'}).format(new Date()));
+const isOpen=c=>{const P=st.g[c.id]?.periods;if(P&&P.length){const now=vnDay()*1440+nowMin();for(const x of P){if(!x.close)return true;const o=x.open.day*1440+x.open.hour*60+(x.open.minute||0);let e=x.close.day*1440+x.close.hour*60+(x.close.minute||0);if(e<=o)e+=10080;if((now>=o&&now<e)||(now+10080>=o&&now+10080<e))return true}return false}
+ const n=nowMin(),a=mins(c.o),b=mins(c.cl);return b>a?n>=a&&n<b:n>=a||n<b};
+const G=c=>st.g[c.id]||null;
+const rateHtml=c=>{const g=G(c);return g&&g.rating?`<span class="rate"><b>★</b> ${g.rating.toFixed(1).replace('.',',')} <i>(${g.count.toLocaleString('vi-VN')})</i></span>`:''};
+const by=a=>a&&a.length?a.map(x=>x.uri?`<a href="${esc(x.uri)}" target="_blank" rel="noopener">${esc(x.name)}</a>`:esc(x.name)).join(', '):'';
+const attrLine=c=>{const ph=G(c)?.photos?.[0];return ph?`<div class="attr">Ảnh: ${by(ph.a)||'Google'} · Google Maps</div>`:''};
 const gq=c=>encodeURIComponent(c.name+', '+c.addr+', '+(ar(c.area)?.name||'')+', TP. Hồ Chí Minh');
-const dirUrl=c=>'https://www.google.com/maps/dir/?api=1&destination='+gq(c)+(st.me?'&origin='+st.me.lat+','+st.me.lng:'');
-const viewUrl=c=>'https://www.google.com/maps/search/?api=1&query='+gq(c);
+const dirUrl=c=>'https://www.google.com/maps/dir/?api=1&destination='+gq(c)+(st.g[c.id]?.pid?'&destination_place_id='+st.g[c.id].pid:'')+(st.me?'&origin='+st.me.lat+','+st.me.lng:'');
+const viewUrl=c=>st.g[c.id]?.uri||'https://www.google.com/maps/search/?api=1&query='+gq(c)+(st.g[c.id]?.pid?'&query_place_id='+st.g[c.id].pid:'');
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)};
 
 let sceneN=0;
@@ -381,24 +397,25 @@ function scene(c,v=0){const t=th(c.t[0]),has=x=>c.t.includes(x),u='s'+(++sceneN)
  return `<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${defs}${o}</svg>`}
 let photos=store.get('gq-photos',{});
 const savePhotos=()=>{try{localStorage.setItem('gq-photos',JSON.stringify(photos));return true}catch(e){return false}};
-const pics=c=>(c.img||[]).map(src=>({src,own:false})).concat((photos[c.id]||[]).map((src,i)=>({src,own:true,i})));
-const cover=(c,v=0)=>{const p=pics(c)[0];return p?`<img src="${esc(p.src)}" alt="Ảnh ${esc(c.name)}" loading="lazy">`:scene(c,v)};
+const pics=(c,w=600)=>(G(c)?.photos||[]).map(ph=>({src:'/api/photo?n='+encodeURIComponent(ph.n)+'&w='+w,g:true,a:ph.a})).concat((c.img||[]).map(src=>({src,own:false})).concat((photos[c.id]||[]).map((src,i)=>({src,own:true,i}))));
+const cover=(c,v=0,w=400)=>{const p=pics(c,w)[0];return p?`<img src="${esc(p.src)}" alt="Ảnh ${esc(c.name)}" loading="lazy">`:scene(c,v)};
 async function shrink(file){const url=URL.createObjectURL(file);try{const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});const k=Math.min(1,900/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',.72)}finally{URL.revokeObjectURL(url)}}
 async function addPhotos(id,files){let n=0;for(const f of [...files].slice(0,6)){if(!f.type.startsWith('image/'))continue;let d;try{d=await shrink(f)}catch(e){toast('Không đọc được ảnh '+f.name);continue}
  (photos[id]=photos[id]||[]).push(d);if(!savePhotos()){photos[id].pop();toast('Bộ nhớ trình duyệt đã đầy, không lưu thêm ảnh được');break}n++}
  if(n)toast('Đã thêm '+n+' ảnh');render();if($('#dlg').open&&st.dlg===id)openDlg(id)}
-function gallery(c){const ps=pics(c);const sl=ps.map(p=>({h:`<img src="${esc(p.src)}" alt="Ảnh ${esc(c.name)}">`,cap:p.own?'Ảnh bạn thêm':'Ảnh quán',own:p.own,i:p.i})).concat(['Không gian','Đồ uống','Góc ngồi'].map((n,v)=>({h:scene(c,v),cap:n+' · ảnh minh họa'})));
- $('#dGal').innerHTML=`<div class="rail" id="gRail" tabindex="0" aria-label="Ảnh ${esc(c.name)}">${sl.map((x,k)=>`<div class="slide">${x.h}<span class="cap">${k+1}/${sl.length} · ${esc(x.cap)}${x.own?` <button type="button" data-delimg="${esc(c.id)}|${x.i}">Xóa ảnh</button>`:''}</span></div>`).join('')}</div><div class="arrows"><button type="button" data-rail="-1" aria-label="Ảnh trước">‹</button><button type="button" data-rail="1" aria-label="Ảnh sau">›</button></div>`;
+function gallery(c){const ps=pics(c,1000);const sl=ps.map(p=>({h:`<img src="${esc(p.src)}" alt="Ảnh ${esc(c.name)}">`,cap:p.g?null:p.own?'Ảnh bạn thêm':'Ảnh quán',capH:p.g?'Ảnh: '+(by(p.a)||'Google')+' · Google Maps':null,own:p.own,i:p.i})).concat(['Không gian','Đồ uống','Góc ngồi'].map((n,v)=>({h:scene(c,v),cap:n+' · ảnh minh họa'})));
+ $('#dGal').innerHTML=`<div class="rail" id="gRail" tabindex="0" aria-label="Ảnh ${esc(c.name)}">${sl.map((x,k)=>`<div class="slide">${x.h}<span class="cap">${k+1}/${sl.length} · ${x.capH||esc(x.cap)}${x.own?` <button type="button" data-delimg="${esc(c.id)}|${x.i}">Xóa ảnh</button>`:''}</span></div>`).join('')}</div><div class="arrows"><button type="button" data-rail="-1" aria-label="Ảnh trước">‹</button><button type="button" data-rail="1" aria-label="Ảnh sau">›</button></div>`;
  $('#dDots').innerHTML=sl.map((x,k)=>`<button type="button" data-slide="${k}" aria-label="Xem ảnh ${k+1}" aria-current="${k===0}">${x.h}</button>`).join('');
  const r=$('#gRail');r.addEventListener('scroll',()=>{const k=Math.round(r.scrollLeft/r.clientWidth);document.querySelectorAll('#dDots button').forEach((b,j)=>b.setAttribute('aria-current',j===k))},{passive:true})}
 const SLOTS=[[5,10,'Buổi sáng: phin nóng và cà phê rang xay',['classic','specialty']],[10,14,'Buổi trưa: chỗ mát, yên tĩnh để làm việc',['work','books','garden']],[14,17,'Buổi chiều: ngồi lâu, đọc sách, sân vườn',['books','work','garden','vintage']],[17,21,'Buổi tối: view đẹp, hẹn hò',['view','date','vintage']]];
 const slot=()=>{const h=Math.floor(nowMin()/60);return SLOTS.find(x=>h>=x[0]&&h<x[1])||[21,5,'Đêm muộn: những quán còn mở',['late']]};
 const PICKS=['workshop','cheoleo','tranquil','bosgaurus','cong','lusine','nguyenhue42','egg'];
 function sgCard(c,why){const op=isOpen(c),d=st.me?km(st.me,c):null,n=pics(c).length;
- return `<article class="sg"><button class="sgimg" type="button" data-open="${esc(c.id)}" aria-label="Xem ảnh ${esc(c.name)}">${cover(c)}<span class="pc">${n?n+' ảnh':'Minh họa'}</span></button><div class="sgb"><span class="why">${esc(why)}</span><h3>${esc(c.name)}</h3><div class="meta" style="margin:0">${esc(ar(c.area)?.name||'')}</div><div class="facts"><span class="${op?'open':'closed'}">${op?'Đang mở':'Đã đóng'}</span><span class="price">${esc(c.p[0])}k–${esc(c.p[1])}k</span>${d!=null?`<span class="dist">${fmtKm(d)}</span>`:''}</div><div class="acts"><a class="btn red" href="${dirUrl(c)}" target="_blank" rel="noopener">Chỉ đường</a><button class="btn save" type="button" data-save="${esc(c.id)}" aria-pressed="${saved.has(c.id)}">${saved.has(c.id)?'Đã lưu':'Lưu'}</button></div></div></article>`}
+ return `<article class="sg"><button class="sgimg" type="button" data-open="${esc(c.id)}" aria-label="Xem ảnh ${esc(c.name)}">${cover(c)}<span class="pc">${G(c)?.photos?.length?'Google':n?n+' ảnh':'Minh họa'}</span></button><div class="sgb"><span class="why">${esc(why)}</span><h3>${esc(c.name)}</h3><div class="meta" style="margin:0">${esc(ar(c.area)?.name||'')}</div><div class="facts"><span class="${op?'open':'closed'}">${op?'Đang mở':'Đã đóng'}</span>${rateHtml(c)}<span class="price">${esc(c.p[0])}k–${esc(c.p[1])}k</span>${d!=null?`<span class="dist">${fmtKm(d)}</span>`:''}</div>${attrLine(c)}<div class="acts"><a class="btn red" href="${dirUrl(c)}" target="_blank" rel="noopener">Chỉ đường</a><button class="btn save" type="button" data-save="${esc(c.id)}" aria-pressed="${saved.has(c.id)}">${saved.has(c.id)?'Đã lưu':'Lưu'}</button></div></div></article>`}
 function renderSg(){const mode=st.sg||'now',A=all(),rail=$('#sgRail'),keep=rail.scrollLeft;let items=[],why='';
  document.querySelectorAll('#sgTabs [data-sg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sg===mode));
  if(mode==='now'){const sl=slot();why=sl[2]+' (theo giờ Sài Gòn).';items=A.map(c=>{const m=c.t.filter(x=>sl[3].includes(x));return{c,sc:m.length*3+(isOpen(c)?2:-6)-(st.me?km(st.me,c)*.3:0),why:m.length?th(m[0]).name:'Đang mở'}}).filter(x=>x.sc>0)}
+ else if(mode==='top'){why=st.me?'Quán đang mở, điểm Google cao, ưu tiên gần '+st.me.label+'.':'Quán đang mở có điểm Google cao nhất.';items=A.filter(c=>G(c)?.rating&&isOpen(c)).map(c=>{const g=G(c),d=st.me?km(st.me,c):0;return{c,sc:g.rating*2+Math.log10(1+g.count)*.5-d*.25,why:'★ '+g.rating.toFixed(1).replace('.',',')+' · '+g.count.toLocaleString('vi-VN')+' đánh giá trên Google'}})}
  else if(mode==='near'){if(!st.me){$('#sgWhy').textContent='Cho biết vị trí để xem quán đang mở gần bạn nhất.';rail.innerHTML='<div class="sgempty">Chưa có vị trí của bạn.<button class="btn red" type="button" data-near="1">Quán gần tôi</button><button class="btn" type="button" data-pick="1">Chọn khu vực</button></div>';return}
   why='Quán đang mở gần '+st.me.label+'.';items=A.filter(isOpen).map(c=>{const d=km(st.me,c);return{c,sc:-d,why:'Cách bạn '+fmtKm(d)}})}
  else{const cnt={};A.filter(c=>saved.has(c.id)).forEach(c=>c.t.forEach(x=>cnt[x]=(cnt[x]||0)+1));const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
@@ -409,15 +426,16 @@ function renderSg(){const mode=st.sg||'now',A=all(),rail=$('#sgRail'),keep=rail.
  rail.innerHTML=items.length?items.map(x=>sgCard(x.c,x.why)).join(''):'<div class="sgempty">Chưa có gợi ý phù hợp lúc này. Thử mục “Hợp gu đã lưu”.</div>';rail.scrollLeft=keep}
 function themeIcon(t){return `<svg viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="12" fill="${t.c}"/><path d="${t.ic}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
 
-function filtered(){const q=fold(st.q.trim());let r=all().filter(c=>(!q||fold(c.name+' '+c.addr+' '+(ar(c.area)?.name||'')+' '+c.t.map(x=>th(x).name).join(' ')).includes(q))&&(!st.theme||c.t.includes(st.theme))&&(!st.area||c.area===st.area)&&(!st.open||isOpen(c)));
+const score=c=>{const g=G(c);return (g?.rating||3.5)*2+Math.log10(1+(g?.count||0))*.4-(c.km!=null?c.km*.35:0)};
+function filtered(){const q=fold(st.q.trim());let r=all().filter(c=>(!q||fold(c.name+' '+c.addr+' '+(ar(c.area)?.name||'')+' '+c.t.map(x=>th(x).name).join(' ')).includes(q))&&(!st.theme||c.t.includes(st.theme))&&(!st.area||c.area===st.area)&&(!st.open||isOpen(c))&&(!st.top||(G(c)?.rating||0)>=4.5));
  r.forEach(c=>c.km=st.me?km(st.me,c):null);
- if(st.sort==='near'&&st.me)r.sort((a,b)=>a.km-b.km);else if(st.sort==='cheap')r.sort((a,b)=>a.p[0]-b.p[0]);else r.sort((a,b)=>a.name.localeCompare(b.name,'vi'));return r}
+ if(st.sort==='near'&&st.me)r.sort((a,b)=>a.km-b.km);else if(st.sort==='rating')r.sort((a,b)=>((G(b)?.rating||0)-(G(a)?.rating||0))||((G(b)?.count||0)-(G(a)?.count||0)));else if(st.sort==='best')r.sort((a,b)=>score(b)-score(a));else if(st.sort==='cheap')r.sort((a,b)=>a.p[0]-b.p[0]);else r.sort((a,b)=>a.name.localeCompare(b.name,'vi'));return r}
 
 function card(c,i){const op=isOpen(c),sv=saved.has(c.id);
- return `<article class="cafe${st.hot===c.id?' hot':''}" data-id="${esc(c.id)}"><button class="thumb" type="button" data-open="${esc(c.id)}" aria-label="Xem ${esc(c.name)}">${cover(c)}</button><div>
+ return `<article class="cafe${st.hot===c.id?' hot':''}" data-id="${esc(c.id)}"><button class="thumb" type="button" data-open="${esc(c.id)}" aria-label="Xem ${esc(c.name)}">${cover(c,0,200)}</button><div>
  <h3><button type="button" data-open="${esc(c.id)}">${i!=null?(i+1)+'. ':''}${esc(c.name)}</button></h3>
  <div class="meta">${esc(c.addr)}, ${esc(ar(c.area)?.name||'')}</div>
- <div class="facts"><span class="${op?'open':'closed'}">${op?'Đang mở':'Đã đóng'}</span><span>${esc(c.o)}–${esc(c.cl)}</span><span class="price">${esc(c.p[0])}k–${esc(c.p[1])}k</span>${c.km!=null?`<span class="dist">${fmtKm(c.km)}</span>`:''}</div>
+ <div class="facts"><span class="${op?'open':'closed'}">${op?'Đang mở':'Đã đóng'}</span>${G(c)?.periods?'':`<span>${esc(c.o)}–${esc(c.cl)}</span>`}${rateHtml(c)}<span class="price">${esc(c.p[0])}k–${esc(c.p[1])}k</span>${c.km!=null?`<span class="dist">${fmtKm(c.km)}</span>`:''}</div>${attrLine(c)}
  <div class="tags">${c.t.map(x=>`<span class="tag">${esc(th(x).name)}</span>`).join('')}${c.mine?'<span class="tag">Bạn thêm</span>':''}</div>
  <div class="acts"><a class="btn red" href="${dirUrl(c)}" target="_blank" rel="noopener">Chỉ đường</a><button class="btn save" type="button" data-save="${esc(c.id)}" aria-pressed="${sv}">${sv?'Đã lưu':'Lưu'}</button><button class="btn" type="button" data-fly="${esc(c.id)}">Xem trên bản đồ</button></div></div></article>`}
 
@@ -430,26 +448,58 @@ function render(){const r=filtered();
  sl.forEach(c=>c.km=st.me?km(st.me,c):null);
  $('#savedList').innerHTML=sl.length?sl.map(c=>card(c)).join(''):'<div class="empty">Chưa lưu quán nào.</div>';
  $('#locText').innerHTML=st.me?`Vị trí của bạn: <b>${esc(st.me.label)}</b>. Quán được xếp theo khoảng cách.`:'Chưa có vị trí của bạn. Bấm “Quán gần tôi” hoặc chọn khu vực.';
- renderSg();if(map)drawPins(r)}
+ renderSg();if(map)drawPins(r);else if(gmap)gDraw(r)}
 
+const popHtml=c=>`<div class="pop"><b>${esc(c.name)}</b>${esc(c.addr)}<br>${G(c)?.rating?'★ '+G(c).rating.toFixed(1).replace('.',',')+' · ':''}${esc(c.p[0])}k–${esc(c.p[1])}k · ${isOpen(c)?'Đang mở':'Đã đóng'}${c.km!=null?' · '+fmtKm(c.km):''}<br><a href="${dirUrl(c)}" target="_blank" rel="noopener">Chỉ đường Google Maps</a> · <a href="#quan-${esc(c.id)}">Chi tiết</a></div>`;
+let lastSig='';const sigOf=r=>r.map(c=>c.id).join()+'|'+(st.me?st.me.lat+','+st.me.lng:'');
 function drawPins(r){layer.clearLayers();markers={};const pts=[];
  r.forEach((c,i)=>{const m=L.marker([c.lat,c.lng],{icon:L.divIcon({className:'',html:`<div class="pin${c.mine?' mine':''}${st.hot===c.id?' on':''}"><span>${i+1}</span></div>`,iconSize:[34,34],iconAnchor:[17,34],popupAnchor:[0,-30]}),title:c.name,keyboard:true});
-  m.bindPopup(`<div class="pop"><b>${esc(c.name)}</b>${esc(c.addr)}<br>${esc(c.p[0])}k–${esc(c.p[1])}k · ${isOpen(c)?'Đang mở':'Đã đóng'}${c.km!=null?' · '+fmtKm(c.km):''}<br><a href="${dirUrl(c)}" target="_blank" rel="noopener">Chỉ đường Google Maps</a> · <a href="#quan-${esc(c.id)}">Chi tiết</a></div>`);
+  m.bindPopup(popHtml(c));
   m.on('click',()=>hot(c.id,false));m.addTo(layer);markers[c.id]=m;pts.push([c.lat,c.lng])});
  if(meMk){meMk.remove();meMk=null}
  if(st.me){meMk=L.marker([st.me.lat,st.me.lng],{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[20,20],iconAnchor:[10,10]}),title:'Bạn ở đây',zIndexOffset:1000}).addTo(map);pts.push([st.me.lat,st.me.lng])}
- if(pts.length&&!drawPins.lock)map.fitBounds(pts,{padding:[40,40],maxZoom:16})}
+ const sg=sigOf(r);if(pts.length&&sg!==lastSig)map.fitBounds(pts,{padding:[40,40],maxZoom:16});lastSig=sg}
+
+let gmap=null,gInfo=null,gMe=null,gMk={};
+const gIcon=(c,on)=>({path:'M12 0C5.4 0 0 5.4 0 12c0 9 12 22 12 22s12-13 12-22C24 5.4 18.6 0 12 0z',fillColor:on?'#e5402a':c.mine?'#2f7d3a':'#2a1810',fillOpacity:1,strokeColor:'#fff',strokeWeight:2,scale:on?1.3:1.1,anchor:new google.maps.Point(12,34),labelOrigin:new google.maps.Point(12,12)});
+function gDraw(r){Object.values(gMk).forEach(m=>m.setMap(null));gMk={};const b=new google.maps.LatLngBounds();
+ r.forEach((c,i)=>{const m=new google.maps.Marker({position:{lat:c.lat,lng:c.lng},map:gmap,title:c.name,icon:gIcon(c,st.hot===c.id),label:{text:String(i+1),color:'#fff',fontWeight:'800',fontSize:'12px'}});m.__c=c;
+  m.addListener('click',()=>{hot(c.id,false);gInfo.setContent(popHtml(c));gInfo.open({map:gmap,anchor:m})});gMk[c.id]=m;b.extend(m.getPosition())});
+ if(gMe){gMe.setMap(null);gMe=null}
+ if(st.me){gMe=new google.maps.Marker({position:{lat:st.me.lat,lng:st.me.lng},map:gmap,title:'Bạn ở đây',zIndex:999,icon:{path:google.maps.SymbolPath.CIRCLE,scale:8,fillColor:'#1a73e8',fillOpacity:1,strokeColor:'#fff',strokeWeight:3}});b.extend(gMe.getPosition())}
+ const sg=sigOf(r);if(!b.isEmpty()&&sg!==lastSig){gmap.fitBounds(b,40);google.maps.event.addListenerOnce(gmap,'idle',()=>{if(gmap.getZoom()>16)gmap.setZoom(16)})}lastSig=sg}
+function initG(){$('#mapNote').style.display='none';
+ gmap=new google.maps.Map($('#map'),{center:{lat:10.785,lng:106.70},zoom:13,mapTypeControl:false,streetViewControl:false,fullscreenControl:false,clickableIcons:false,gestureHandling:'cooperative',styles:[{featureType:'poi.business',stylers:[{visibility:'off'}]},{featureType:'poi',elementType:'labels.icon',stylers:[{visibility:'off'}]}]});
+ gInfo=new google.maps.InfoWindow();gmap.addListener('click',e=>pickAt(e.latLng.lat(),e.latLng.lng()));render()}
+function loadGoogle(k){window.gInit=()=>{try{initG()}catch(e){initMap()}};window.gm_authFailure=()=>{gmap=null;$('#map').innerHTML='';initMap()};
+ const sc=document.createElement('script');sc.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(k)+'&callback=gInit&language=vi&region=VN&loading=async&v=weekly';sc.async=true;sc.onerror=()=>initMap();document.head.appendChild(sc)}
+let rq=0;const later=()=>{clearTimeout(rq);rq=setTimeout(render,200)};
+async function loadPlaces(){const list=all().filter(c=>!c.mine);let i=0;
+ const one=async()=>{while(i<list.length){const c=list[i++];const q=c.pid?'pid='+encodeURIComponent(c.pid):'q='+encodeURIComponent(c.name+', '+c.addr+', '+(ar(c.area)?.name||'')+', TP. Hồ Chí Minh')+'&lat='+c.lat+'&lng='+c.lng;
+  try{const r=await fetch('/api/place?'+q);if(r.ok){st.g[c.id]=await r.json();later()}}catch(e){}}};
+ await Promise.all([one(),one(),one(),one()]);
+ window.__pids=Object.fromEntries(Object.entries(st.g).map(([k,v])=>[k,v.pid]))}
+function boot(){fetch('/api/config').then(r=>r.ok?r.json():Promise.reject()).then(cfg=>{
+  if(cfg.mapsKey)loadGoogle(cfg.mapsKey);else initMap();
+  if(cfg.places){document.querySelectorAll('#topTog,[data-sg="top"],#sort option[value="rating"],#sort option[value="best"]').forEach(e=>e.hidden=false);
+   $('#dataNote').textContent='Ảnh, điểm đánh giá và giờ mở cửa lấy từ Google Maps; giá là ước tính.';loadPlaces()}
+ }).catch(()=>initMap())}
+function pickAt(lat,lng){if(!st.pickFor)return;
+  if(st.pickFor==='me'){setMe(lat,lng,'điểm bạn chọn trên bản đồ');toast('Đã đặt vị trí của bạn')}
+  else{st.newPt={lat,lng};$('#fPt').textContent='Đã chọn: '+lat.toFixed(5)+', '+lng.toFixed(5);toast('Đã chọn vị trí quán');$('#them-quan').scrollIntoView()}
+  st.pickFor=null;$('#map').style.cursor=''}
 
 function hot(id,fly){st.hot=id;document.querySelectorAll('.cafe').forEach(e=>e.classList.toggle('hot',e.dataset.id===id));
  Object.entries(markers).forEach(([k,m])=>m.getElement()?.firstChild?.classList.toggle('on',k===id));
+ if(gmap)Object.entries(gMk).forEach(([k,m])=>m.setIcon(gIcon(m.__c,k===id)));
  const c=all().find(x=>x.id===id);if(!c)return;
- if(fly&&map){map.flyTo([c.lat,c.lng],17,{duration:.6});markers[id]?.openPopup();if(innerWidth<=860)$('.mapbox').scrollIntoView({block:'start'})}
+ if(fly&&(map||gmap)){if(map){map.flyTo([c.lat,c.lng],17,{duration:.6});markers[id]?.openPopup()}else{gmap.panTo({lat:c.lat,lng:c.lng});gmap.setZoom(17);gMk[id]&&google.maps.event.trigger(gMk[id],'click')}if(innerWidth<=860)$('.mapbox').scrollIntoView({block:'start'})}
  else document.querySelector(`#list .cafe[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({block:'nearest'})}
 
 function openDlg(id){const c=all().find(x=>x.id===id);if(!c)return;c.km=st.me?km(st.me,c):null;
  st.dlg=id;gallery(c);
  $('#dBody').innerHTML=`<h2 id="dName">${esc(c.name)}</h2><p>${esc(c.d||'Quán do bạn thêm.')}</p>
- <dl class="kv"><dt>Địa chỉ</dt><dd>${esc(c.addr)}, ${esc(ar(c.area)?.name||'')}</dd><dt>Giờ mở</dt><dd>${esc(c.o)}–${esc(c.cl)} · <span class="${isOpen(c)?'open':'closed'}">${isOpen(c)?'Đang mở':'Đã đóng'}</span></dd><dt>Giá</dt><dd>${esc(c.p[0])}.000–${esc(c.p[1])}.000 đ một ly</dd>${c.km!=null?`<dt>Cách bạn</dt><dd>${fmtKm(c.km)} (đường chim bay)</dd>`:''}<dt>Chủ đề</dt><dd>${c.t.map(x=>esc(th(x).name)).join(', ')}</dd>${c.f?.length?`<dt>Tiện ích</dt><dd>${c.f.map(esc).join(' · ')}</dd>`:''}</dl>
+ <dl class="kv"><dt>Địa chỉ</dt><dd>${esc(c.addr)}, ${esc(ar(c.area)?.name||'')}</dd>${G(c)?.rating?`<dt>Đánh giá</dt><dd>${rateHtml(c)} trên Google Maps${G(c).uri?` · <a href="${esc(G(c).uri)}" target="_blank" rel="noopener">Xem đánh giá</a>`:''}</dd>`:''}<dt>Giờ mở</dt><dd>${G(c)?.hours?`<span class="${isOpen(c)?'open':'closed'}">${isOpen(c)?'Đang mở':'Đã đóng'}</span><ul class="hrs">${G(c).hours.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>`:`${esc(c.o)}–${esc(c.cl)} · <span class="${isOpen(c)?'open':'closed'}">${isOpen(c)?'Đang mở':'Đã đóng'}</span>`}</dd><dt>Giá</dt><dd>${esc(c.p[0])}.000–${esc(c.p[1])}.000 đ một ly (ước tính)</dd>${c.km!=null?`<dt>Cách bạn</dt><dd>${fmtKm(c.km)} (đường chim bay)</dd>`:''}<dt>Chủ đề</dt><dd>${c.t.map(x=>esc(th(x).name)).join(', ')}</dd>${c.f?.length?`<dt>Tiện ích</dt><dd>${c.f.map(esc).join(' · ')}</dd>`:''}</dl>
  <div class="acts"><a class="btn red big" href="${dirUrl(c)}" target="_blank" rel="noopener">Chỉ đường bằng Google Maps</a><a class="btn big" href="${viewUrl(c)}" target="_blank" rel="noopener">Mở trên Google Maps</a><label class="btn big upl">Thêm ảnh của bạn<input type="file" accept="image/*" multiple data-up="${esc(c.id)}" aria-label="Thêm ảnh cho ${esc(c.name)}"></label><button class="btn big" type="button" data-copy="${esc(c.id)}">Sao chép địa chỉ</button><button class="btn big save" type="button" data-save="${esc(c.id)}" aria-pressed="${saved.has(c.id)}">${saved.has(c.id)?'Đã lưu':'Lưu quán'}</button>${c.mine?`<button class="btn big" type="button" data-del="${esc(c.id)}">Xóa quán</button>`:''}</div>`;
  const d=$('#dlg');if(!d.open)d.showModal()}
 
@@ -459,7 +509,7 @@ function near(){const fb=()=>{$('#picker').classList.add('on');toast('Không l�
  if(!navigator.geolocation)return fb();toast('Đang xác định vị trí…');
  try{navigator.geolocation.getCurrentPosition(p=>{setMe(p.coords.latitude,p.coords.longitude,'vị trí hiện tại');toast('Đã tìm thấy bạn')},fb,{enableHighAccuracy:true,timeout:8000,maximumAge:60000})}catch(e){fb()}}
 
-function initMap(){if(!window.L){$('#mapNote').textContent='Không tải được bản đồ. Danh sách và nút chỉ đường vẫn dùng được.';return}
+function initMap(){if(map)return;if(!window.L){$('#mapNote').textContent='Không tải được bản đồ. Danh sách và nút chỉ đường vẫn dùng được.';return}
  map=L.map('map',{zoomControl:true,attributionControl:true}).setView([10.785,106.70],13);
  map.createPane('base').style.zIndex=150;
  const base=L.layerGroup().addTo(map);
@@ -474,10 +524,8 @@ function initMap(){if(!window.L){$('#mapNote').textContent='Không tải đượ
  tiles.on('tileload',()=>{oks++;$('#mapNote').style.display='none'});
  tiles.addTo(map);$('#mapNote').textContent='Bấm vào ghim để xem quán.';
  layer=L.layerGroup().addTo(map);
- map.on('click',e=>{if(!st.pickFor)return;const{lat,lng}=e.latlng;
-  if(st.pickFor==='me'){setMe(lat,lng,'điểm bạn chọn trên bản đồ');toast('Đã đặt vị trí của bạn')}
-  else{st.newPt={lat,lng};$('#fPt').textContent='Đã chọn: '+lat.toFixed(5)+', '+lng.toFixed(5);toast('Đã chọn vị trí quán');$('#them-quan').scrollIntoView()}
-  st.pickFor=null;$('#map').style.cursor=''});
+ map.on('click',e=>{const{lat,lng}=e.latlng;
+  pickAt(lat,lng)});
  render()}
 
 // controls
@@ -491,6 +539,7 @@ let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{
 $('#searchForm').addEventListener('submit',e=>{e.preventDefault();st.q=$('#q').value;render()});
 $('#nearBtn').addEventListener('click',near);
 $('#pickBtn').addEventListener('click',()=>$('#picker').classList.toggle('on'));
+$('#topTog').addEventListener('click',e=>{st.top=!st.top;e.currentTarget.setAttribute('aria-pressed',st.top);render()});
 $('#openTog').addEventListener('click',e=>{st.open=!st.open;e.currentTarget.setAttribute('aria-pressed',st.open);render()});
 $('#area').addEventListener('change',e=>{st.area=e.target.value;render()});
 $('#sort').addEventListener('change',e=>{st.sort=e.target.value;if(st.sort==='near'&&!st.me)toast('Chọn vị trí để xếp theo khoảng cách');render()});
@@ -523,7 +572,7 @@ document.addEventListener('change',e=>{const id=e.target.dataset?.up;if(id&&e.ta
 document.addEventListener('keydown',e=>{const r=e.target.closest?.('.rail');if(!r||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();r.scrollBy({left:(e.key==='ArrowRight'?1:-1)*r.clientWidth*.85,behavior:'smooth'})});
 const route=()=>{const h=location.hash;if(h.startsWith('#quan-'))openDlg(h.slice(6))};
 addEventListener('hashchange',route);
-render();initMap();route();
+render();boot();route();
 setInterval(render,5*60*1000);
 }
 </script>
