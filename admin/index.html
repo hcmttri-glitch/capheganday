@@ -167,6 +167,18 @@ dialog::backdrop{background:#140b07a6}
           <label class="f">Chuyện về quán<textarea id="story" maxlength="5000" placeholder="Viết vài đoạn về không gian, cảm giác khi ngồi ở quán. Cách đoạn bằng một dòng trống."></textarea></label>
         </fieldset>
 
+        <fieldset><legend>Khuyến mãi</legend>
+          <p style="margin:0;font-size:14px;color:var(--mute)">Điền khi quán đang chạy chương trình. Hết ngày kết thúc, web tự ẩn. Để trống tên chương trình nếu quán không có khuyến mãi.</p>
+          <label class="f">Tên chương trình<input id="kmT" maxlength="80" placeholder="Ví dụ: Mua 1 tặng 1 cà phê muối"></label>
+          <label class="f">Chi tiết<textarea id="kmD" maxlength="400" placeholder="Điều kiện, khung giờ áp dụng…" style="min-height:80px"></textarea></label>
+          <div class="g4" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+            <label class="f">Từ ngày<input id="kmFrom" type="date"></label>
+            <label class="f">Đến ngày<input id="kmTo" type="date"></label>
+          </div>
+          <label class="f">Link bài đăng khuyến mãi (nếu có)<input id="kmUrl" maxlength="300" placeholder="https://www.facebook.com/…"></label>
+          <div><button class="btn sm" type="button" id="kmClear">Xóa khuyến mãi</button></div>
+        </fieldset>
+
         <fieldset><legend>Xếp hạng Top 10 trên trang chủ</legend>
           <p style="margin:0;font-size:14px;color:var(--mute)">Nhập hạng từ 1 đến 10 để ghim quán vào bảng; để trống nếu không xếp. Hai bảng "Được quan tâm" và "Xu hướng" tự lấp chỗ trống bằng lượt xem thật trên web. Bảng "Nên thử" chỉ gồm quán bạn chọn. <b id="v30"></b></p>
           <div class="g4" style="grid-template-columns:repeat(3,minmax(0,1fr))">
@@ -223,7 +235,7 @@ async function start(){try{list=await api('GET','/api/admin/cafes')}catch(e){if(
 
 function renderList(){const q=fold($('#q').value.trim());const r=list.filter(c=>!q||fold(c.name+' '+c.addr+' '+c.id).includes(q));
  $('#count').textContent=list.length+' quán'+(q?' · '+r.length+' khớp':'')+' · '+list.filter(c=>!c.published).length+' đang ẩn';
- $('#items').innerHTML=r.length?r.map(c=>{const p=c.photos?.[0];return `<button class="it" type="button" data-id="${esc(c.id)}" aria-current="${cur&&cur.id===c.id&&!isNew}"><span class="th" style="${p?`background-image:url('/img/${esc(p.id)}?s=t')`:''}">${p?'':'Chưa ảnh'}</span><span><b>${esc(c.name)}</b><span>${esc(AREAS.find(a=>a[0]===c.area)?.[1]||c.area)} · ${c.photos?.length||0} ảnh · ${c.views30||0} lượt xem${c.rn?' · Nên thử #'+c.rn:''}${c.published?'':' · <span class="draft">Đang ẩn</span>'}</span></span></button>`}).join(''):'<div class="empty">Chưa có quán nào.</div>';
+ $('#items').innerHTML=r.length?r.map(c=>{const p=c.photos?.[0];return `<button class="it" type="button" data-id="${esc(c.id)}" aria-current="${cur&&cur.id===c.id&&!isNew}"><span class="th" style="${p?`background-image:url('/img/${esc(p.id)}?s=t')`:''}">${p?'':'Chưa ảnh'}</span><span><b>${esc(c.name)}</b><span>${esc(AREAS.find(a=>a[0]===c.area)?.[1]||c.area)} · ${c.photos?.length||0} ảnh · ${c.views30||0} lượt xem${c.rn?' · Nên thử #'+c.rn:''}${c.promo?.t?' · <b style="color:#c4301b">Khuyến mãi'+(c.promo.to&&c.promo.to<new Date(Date.now()+252e5).toISOString().slice(0,10)?' (đã hết hạn)':'')+'</b>':''}${c.published?'':' · <span class="draft">Đang ẩn</span>'}</span></span></button>`}).join(''):'<div class="empty">Chưa có quán nào.</div>';
  $('#seedBanner').hidden=list.length>0}
 
 function chips(box,opts,sel,name){const all=[...new Set(opts.concat(sel))];$(box).innerHTML=all.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return `<label><input type="checkbox" name="${name}" value="${esc(v)}"${sel.includes(v)?' checked':''}>${esc(l)}</label>`}).join('')}
@@ -231,12 +243,12 @@ const checked=name=>[...document.querySelectorAll(`input[name="${name}"]:checked
 
 function fill(c){cur=c;$('#name').value=c.name||'';$('#cid').value=c.id||'';$('#cidEx').textContent=c.id||'ma-quan';$('#addr').value=c.addr||'';$('#area').value=c.area||'q1';$('#d').value=c.d||'';
  $('#lat').value=c.lat??'';$('#lng').value=c.lng??'';$('#pid').value=c.pid||'';$('#o').value=c.o||'07:00';$('#cl').value=c.cl||'22:00';$('#plo').value=c.p?.[0]??35;$('#phi').value=c.p?.[1]??65;
- $('#park').value=c.park||'';$('#drink').value=c.drink||'';$('#ig').value=c.ig?'@'+c.ig:'';$('#fb').value=c.fb||'';['ri','rt','rn'].forEach(k=>$('#'+k).value=c[k]||'');$('#v30').textContent=isNew?'':'Lượt xem 30 ngày qua: '+(c.views30||0)+'.';$('#story').value=c.story||'';$('#pub').checked=c.published!==false;
+ $('#park').value=c.park||'';$('#drink').value=c.drink||'';$('#ig').value=c.ig?'@'+c.ig:'';$('#fb').value=c.fb||'';$('#kmT').value=c.promo?.t||'';$('#kmD').value=c.promo?.d||'';$('#kmFrom').value=c.promo?.from||'';$('#kmTo').value=c.promo?.to||'';$('#kmUrl').value=c.promo?.url||'';['ri','rt','rn'].forEach(k=>$('#'+k).value=c[k]||'');$('#v30').textContent=isNew?'':'Lượt xem 30 ngày qua: '+(c.views30||0)+'.';$('#story').value=c.story||'';$('#pub').checked=c.published!==false;
  chips('#themes',THEMES,c.t||[],'t');chips('#ideal',IDEAL,c.ideal||[],'ideal');chips('#feat',FEAT,c.f||[],'f');
  $('#cid').readOnly=!isNew;$('#edTitle').textContent=isNew?'Thêm quán':c.name;$('#delBtn').hidden=isNew;$('#viewBtn').hidden=isNew;$('#viewBtn').href='/#quan-'+(c.id||'');
  $('#lookRes').innerHTML='';$('#gmLink').value='';renderPhotos();setPin();dirty=false;$('#msg').textContent=isNew?'Quán mới, chưa lưu.':'Đã lưu.'}
 function read(){return{name:$('#name').value.trim(),addr:$('#addr').value.trim(),area:$('#area').value,d:$('#d').value.trim(),lat:parseFloat($('#lat').value),lng:parseFloat($('#lng').value),pid:$('#pid').value.trim(),
- o:$('#o').value,cl:$('#cl').value,p:[+$('#plo').value||0,+$('#phi').value||0],t:checked('t'),ideal:checked('ideal'),f:checked('f'),park:$('#park').value.trim(),drink:$('#drink').value.trim(),ig:$('#ig').value.trim().replace(/^@/,''),fb:$('#fb').value.trim(),ri:+$('#ri').value||0,rt:+$('#rt').value||0,rn:+$('#rn').value||0,story:$('#story').value.trim(),published:$('#pub').checked,sort:cur?.sort??list.length}}
+ o:$('#o').value,cl:$('#cl').value,p:[+$('#plo').value||0,+$('#phi').value||0],t:checked('t'),ideal:checked('ideal'),f:checked('f'),park:$('#park').value.trim(),drink:$('#drink').value.trim(),ig:$('#ig').value.trim().replace(/^@/,''),fb:$('#fb').value.trim(),promo:$('#kmT').value.trim()?{t:$('#kmT').value.trim(),d:$('#kmD').value.trim(),from:$('#kmFrom').value,to:$('#kmTo').value,url:$('#kmUrl').value.trim()}:null,ri:+$('#ri').value||0,rt:+$('#rt').value||0,rn:+$('#rn').value||0,story:$('#story').value.trim(),published:$('#pub').checked,sort:cur?.sort??list.length}}
 function blank(){isNew=true;idTouched=false;fill({published:true,t:[],photos:[]});setMain(false)}
 function edit(c){isNew=false;fill(c);history.replaceState(null,'','#'+c.id);setMain(true);renderList()}
 function setMain(on){$('#app').classList.toggle('editing',on)}
@@ -316,6 +328,7 @@ $('#seedBtn').addEventListener('click',async()=>{try{const seed=await fetch('/se
 addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 $('#area').innerHTML=AREAS.map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('');
 start();
+$('#kmClear').addEventListener('click',()=>{['kmT','kmD','kmFrom','kmTo','kmUrl'].forEach(k=>$('#'+k).value='');mark()});
 }
 </script>
 </body>
