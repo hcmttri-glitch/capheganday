@@ -36,3 +36,5 @@ Rồi mở http://localhost:8000.
 ## Triển khai
 
 Repo nối với Cloudflare Pages, tên miền `capheganday.com`: mỗi lần đẩy lên nhánh `main`, web tự cập nhật. Không có bước build; thư mục xuất bản là thư mục gốc. Header bảo mật nằm trong `_headers`.
+
+Ô bản đồ OpenStreetMap được tải qua `/tiles/{z}/{x}/{y}.png` (Cloudflare Pages Function trong `functions/tiles/`), vì một số nhà mạng Việt Nam chặn DNS `tile.openstreetmap.org`. Ô được cache 7 ngày.

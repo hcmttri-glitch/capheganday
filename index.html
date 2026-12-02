@@ -469,7 +469,7 @@ function initMap(){if(!window.L){$('#mapNote').textContent='Không tải đượ
  L.polyline([[10.792,106.712],[10.795,106.700],[10.792,106.688],[10.795,106.675]],{pane:'base',color:'#8fb8cc',weight:6,opacity:.6,interactive:false}).addTo(base);
  AREAS.forEach(a=>L.marker([a.lat,a.lng],{pane:'base',interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<div class="lbl">${esc(a.name)}</div>`,iconSize:[140,18],iconAnchor:[70,9]})}).addTo(base));
  let fails=0,oks=0;
- const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
+ const tiles=L.tileLayer('/tiles/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
  tiles.on('tileerror',()=>{fails++;if(!oks&&fails>3)$('#mapNote').textContent='Bản đồ nền tối giản (mạng chặn ô bản đồ). Bấm “Chỉ đường” để mở Google Maps.'});
  tiles.on('tileload',()=>{oks++;$('#mapNote').style.display='none'});
  tiles.addTo(map);$('#mapNote').textContent='Bấm vào ghim để xem quán.';
