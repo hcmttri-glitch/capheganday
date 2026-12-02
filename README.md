@@ -35,4 +35,4 @@ Rồi mở http://localhost:8000.
 
 ## Triển khai
 
-Repo nối với Netlify, tên miền `capheganday.com`: mỗi lần đẩy lên nhánh `main`, web tự cập nhật.
+Repo nối với Cloudflare Pages, tên miền `capheganday.com`: mỗi lần đẩy lên nhánh `main`, web tự cập nhật. Không có bước build; thư mục xuất bản là thư mục gốc. Header bảo mật nằm trong `_headers`.
