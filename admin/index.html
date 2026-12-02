@@ -163,7 +163,7 @@ dialog::backdrop{background:#140b07a6}
             <label class="f">Gửi xe<input id="park" maxlength="120" placeholder="Ví dụ: gửi xe dưới lầu, miễn phí"></label>
             <label class="f">Thức uống đặc trưng<input id="drink" maxlength="120"></label>
           </div>
-          <label class="f">Instagram của quán<input id="ig" maxlength="60" placeholder="@tenquan"></label>
+          <div class="g2"><label class="f">Instagram của quán<input id="ig" maxlength="60" placeholder="@tenquan"></label><label class="f">Link Facebook của quán<input id="fb" maxlength="200" placeholder="https://www.facebook.com/tenquan"><small>Web sẽ hiện ảnh và bài đăng mới của trang này (do Facebook hiển thị).</small></label></div>
           <label class="f">Chuyện về quán<textarea id="story" maxlength="5000" placeholder="Viết vài đoạn về không gian, cảm giác khi ngồi ở quán. Cách đoạn bằng một dòng trống."></textarea></label>
         </fieldset>
 
@@ -222,12 +222,12 @@ const checked=name=>[...document.querySelectorAll(`input[name="${name}"]:checked
 
 function fill(c){cur=c;$('#name').value=c.name||'';$('#cid').value=c.id||'';$('#cidEx').textContent=c.id||'ma-quan';$('#addr').value=c.addr||'';$('#area').value=c.area||'q1';$('#d').value=c.d||'';
  $('#lat').value=c.lat??'';$('#lng').value=c.lng??'';$('#pid').value=c.pid||'';$('#o').value=c.o||'07:00';$('#cl').value=c.cl||'22:00';$('#plo').value=c.p?.[0]??35;$('#phi').value=c.p?.[1]??65;
- $('#park').value=c.park||'';$('#drink').value=c.drink||'';$('#ig').value=c.ig?'@'+c.ig:'';$('#story').value=c.story||'';$('#pub').checked=c.published!==false;
+ $('#park').value=c.park||'';$('#drink').value=c.drink||'';$('#ig').value=c.ig?'@'+c.ig:'';$('#fb').value=c.fb||'';$('#story').value=c.story||'';$('#pub').checked=c.published!==false;
  chips('#themes',THEMES,c.t||[],'t');chips('#ideal',IDEAL,c.ideal||[],'ideal');chips('#feat',FEAT,c.f||[],'f');
  $('#cid').readOnly=!isNew;$('#edTitle').textContent=isNew?'Thêm quán':c.name;$('#delBtn').hidden=isNew;$('#viewBtn').hidden=isNew;$('#viewBtn').href='/#quan-'+(c.id||'');
  $('#lookRes').innerHTML='';$('#gmLink').value='';renderPhotos();setPin();dirty=false;$('#msg').textContent=isNew?'Quán mới, chưa lưu.':'Đã lưu.'}
 function read(){return{name:$('#name').value.trim(),addr:$('#addr').value.trim(),area:$('#area').value,d:$('#d').value.trim(),lat:parseFloat($('#lat').value),lng:parseFloat($('#lng').value),pid:$('#pid').value.trim(),
- o:$('#o').value,cl:$('#cl').value,p:[+$('#plo').value||0,+$('#phi').value||0],t:checked('t'),ideal:checked('ideal'),f:checked('f'),park:$('#park').value.trim(),drink:$('#drink').value.trim(),ig:$('#ig').value.trim().replace(/^@/,''),story:$('#story').value.trim(),published:$('#pub').checked,sort:cur?.sort??list.length}}
+ o:$('#o').value,cl:$('#cl').value,p:[+$('#plo').value||0,+$('#phi').value||0],t:checked('t'),ideal:checked('ideal'),f:checked('f'),park:$('#park').value.trim(),drink:$('#drink').value.trim(),ig:$('#ig').value.trim().replace(/^@/,''),fb:$('#fb').value.trim(),story:$('#story').value.trim(),published:$('#pub').checked,sort:cur?.sort??list.length}}
 function blank(){isNew=true;idTouched=false;fill({published:true,t:[],photos:[]});setMain(false)}
 function edit(c){isNew=false;fill(c);history.replaceState(null,'','#'+c.id);setMain(true);renderList()}
 function setMain(on){$('#app').classList.toggle('editing',on)}
