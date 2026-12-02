@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cà Phê Gần Đây – Quán cà phê gần bạn ở Sài Gòn</title>
-<meta name="description" content="Tìm quán cà phê gần bạn ở TP.HCM: lọc theo chủ đề làm việc, sân vườn, view đẹp, cà phê sách, phin truyền thống; xem giờ mở cửa, giá và chỉ đường bằng Google Maps.">
+<title>Quán cà phê gần đây, cafe gần tôi ở Sài Gòn – Cà Phê Gần Đây</title>
+<meta name="description" content="Tìm quán cà phê gần đây, cafe gần tôi ở TP.HCM: quán cafe view đẹp, rooftop, sân vườn, mở khuya, 24/24, cafe làm việc và học bài. Xem giờ mở cửa, giá và chỉ đường bằng Google Maps.">
 <link rel="canonical" href="https://capheganday.com/">
 <meta name="theme-color" content="#faf5ee">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Cà Phê Gần Đây">
-<meta property="og:title" content="Cà Phê Gần Đây – Quán cà phê gần bạn ở Sài Gòn">
-<meta property="og:description" content="Tìm quán cà phê hợp gu ngay gần bạn, xem giờ mở cửa, giá và chỉ đường bằng Google Maps.">
+<meta property="og:title" content="Quán cà phê gần đây, cafe gần tôi ở Sài Gòn – Cà Phê Gần Đây">
+<meta property="og:description" content="Tìm quán cà phê gần đây hợp gu: view đẹp, rooftop, sân vườn, mở khuya. Xem giờ mở cửa, giá và chỉ đường bằng Google Maps.">
 <meta property="og:url" content="https://capheganday.com/">
 <meta property="og:locale" content="vi_VN">
 <meta property="og:image" content="https://capheganday.com/logo-og.jpg">
@@ -52,6 +52,7 @@ nav.main a:hover{background:var(--esp2)}
 .hero{background:var(--esp);color:var(--milk);padding:18px 0 18px}
 .hero h1{font-size:clamp(28px,3.6vw,42px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance;max-width:16em}
 .hero p{margin:0 0 14px;opacity:.82;max-width:60ch}
+.seo{margin:28px 0 8px;padding:16px 18px;border:1px solid var(--line);border-radius:18px;background:var(--card);font-size:14.5px;line-height:1.6;color:var(--mute)}.seo h2{font-size:18px;margin:0 0 6px;color:var(--ink)}.seo p{margin:6px 0}.seo b{color:var(--ink);font-weight:600}
 .search{display:flex;gap:8px;flex-wrap:wrap}
 .search label{flex:1 1 280px;display:flex;align-items:center;gap:8px;background:#fff;color:#21140d;border-radius:14px;padding:0 14px;min-height:52px}
 .search input{border:0;outline:0;flex:1;background:transparent;color:inherit;min-height:50px}
@@ -399,7 +400,10 @@ nav.main a[aria-current=page]{background:var(--acc);color:var(--bg)}
   <div class="mapbox" id="mapbox" hidden><div id="map" role="region" aria-label="Bản đồ quán cà phê"></div><div class="mapnote" id="mapNote">Đang tải bản đồ…</div></div>
   <div class="grid" id="list"></div>
   <div class="more"><button class="btn" type="button" id="moreBtn" hidden>Xem thêm quán</button></div>
-  <p class="note" id="dataNote">Các quán được chọn từ 4,5 sao trở lên trên Google Maps. Bấm vào quán để xem điểm và đánh giá mới nhất.</p>
+  <section class="seo" aria-labelledby="seoH"><h2 id="seoH">Tìm quán cà phê gần đây ở Sài Gòn</h2>
+  <p>Cà Phê Gần Đây giúp bạn tìm <b>quán cà phê gần tôi</b> nhanh nhất: bấm "Gần tôi" để xếp quán theo khoảng cách, xem quán đang mở, giá mỗi ly và chỉ đường bằng Google Maps.</p>
+  <p>Dùng <b>Bộ lọc</b> để chọn quán theo nhu cầu: <b>cafe làm việc, học bài</b>; <b>cafe view đẹp</b> và <b>cafe rooftop</b>; <b>cafe sân vườn</b> nhiều không gian xanh, có quán có hồ cá koi; <b>cafe mở khuya</b> và <b>cafe 24/24</b> cho ai làm việc ban đêm; <b>cà phê specialty</b> rang xay và cà phê phin truyền thống. Quán có ở Quận 1, Quận 3, Bình Thạnh, Phú Nhuận, Gò Vấp, Tân Bình và Tân Phú.</p></section>
+  <p class="note" id="dataNote">Điểm và đánh giá của quán lấy từ Google Maps. Bấm vào quán để xem điểm và đánh giá mới nhất.</p>
 </main>
 
 <section class="band pg" data-pgs="km" id="khuyen-mai" aria-labelledby="kmT"><div class="wrap">
@@ -679,7 +683,7 @@ function setView(v){st.view=v;if(v!=='map')store.set('gq-view2',v);
  document.querySelectorAll('.views [data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
  $('#mapbox').hidden=v!=='map'&&st.page!=='add';$('#list').hidden=v==='map';render();
  if(v==='map')setTimeout(()=>{lastSig='';if(map){map.invalidateSize();drawPins(filtered())}else if(gmap)gDraw(filtered())},60)}
-const PAGES={'/':['home','Cà Phê Gần Đây – Quán cà phê gần bạn ở Sài Gòn'],'/ban-do':['map','Bản đồ quán cà phê – Cà Phê Gần Đây'],'/khuyenmai':['km','Khuyến mãi quán cà phê – Cà Phê Gần Đây'],'/top10':['top','Top 10 quán cà phê – Cà Phê Gần Đây'],'/da-luu':['saved','Quán đã lưu – Cà Phê Gần Đây'],'/them-quan':['add','Thêm quán – Cà Phê Gần Đây']};
+const PAGES={'/':['home','Quán cà phê gần đây, cafe gần tôi ở Sài Gòn – Cà Phê Gần Đây'],'/ban-do':['map','Bản đồ quán cà phê – Cà Phê Gần Đây'],'/khuyenmai':['km','Khuyến mãi quán cà phê – Cà Phê Gần Đây'],'/top10':['top','Top 10 quán cà phê – Cà Phê Gần Đây'],'/da-luu':['saved','Quán đã lưu – Cà Phê Gần Đây'],'/them-quan':['add','Thêm quán – Cà Phê Gần Đây']};
 function applyPath(top=true){const path=location.pathname.replace(/\/+$/,'')||'/';const[pg,title]=PAGES[path]||PAGES['/'];const prev=st.page;st.page=pg;document.body.dataset.page=pg;document.title=title;
  document.querySelectorAll('[data-pg]').forEach(a=>a.dataset.pg===pg?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  const mb=$('#mapbox');if(pg==='add'){$('#addMapSlot').append(mb);mb.hidden=false}else if(mb.parentElement.id==='addMapSlot'){$('#list').before(mb)}
