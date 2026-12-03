@@ -16,7 +16,8 @@ Cà Phê Gần Đây (capheganday.com) giúp người trẻ Sài Gòn tìm quán
 
 ## Positioning
 
-- Quán chọn lọc: chỉ đưa quán từ 4 sao trở lên trên Google Maps, mỗi quán có giá, giờ mở, khu vực và chủ đề rõ ràng; không tràn lan như Google Maps.
+- Quán chọn lọc: nhóm quán đầu (khoảng 42 quán) được chọn từ 4 sao trở lên trên Google Maps, có giá, giờ mở, khu vực và chủ đề rõ ràng.
+- Từ 04/12/2026 thêm khoảng 300 quán lấy từ dữ liệu mở OpenStreetMap (đã bỏ chuỗi lớn, quán thiếu địa chỉ, quán không phải cà phê). Nhóm này chưa kiểm tra điểm đánh giá, chưa có giá; giờ mở chỉ có khi OpenStreetMap ghi; mỗi quán ghi nguồn OpenStreetMap trong trang chi tiết.
 - Tìm theo gu: lọc theo nhu cầu (làm việc/học bài, view đẹp, rooftop, sân vườn, mở khuya, 24/24, specialty, phin truyền thống…).
 - Khuyến mãi của các quán gom về một chỗ (trang /khuyenmai).
 - Gần bạn, chỉ đường ngay: xếp quán theo khoảng cách và mở chỉ đường Google Maps một chạm.

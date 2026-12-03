@@ -212,7 +212,7 @@ dialog::backdrop{background:#140b07a6}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-const AREAS=[['q1','Quận 1'],['q3','Quận 3'],['td','Thảo Điền'],['bt','Bình Thạnh'],['pn','Phú Nhuận'],['q5','Quận 5'],['q7','Quận 7'],['q10','Quận 10'],['gv','Gò Vấp'],['tb','Tân Bình'],['tp','Tân Phú'],['q2','Thủ Đức'],['q4','Quận 4']];
+const AREAS=[['q1','Quận 1'],['q3','Quận 3'],['td','Thảo Điền'],['bt','Bình Thạnh'],['pn','Phú Nhuận'],['q5','Quận 5'],['q7','Quận 7'],['q10','Quận 10'],['gv','Gò Vấp'],['tb','Tân Bình'],['tp','Tân Phú'],['q2','Thủ Đức'],['q4','Quận 4'],['q6','Quận 6'],['q8','Quận 8'],['q11','Quận 11'],['bta','Bình Tân'],['q12','Quận 12']];
 const THEMES=[['work','Học tập, làm việc'],['quiet','Yên tĩnh'],['photo','Sống ảo, chụp ảnh'],['vintage','Vintage, hoài niệm'],['garden','Sân vườn xanh'],['view','View đẹp, sân thượng'],['books','Cà phê sách'],['classic','Phin truyền thống'],['specialty','Specialty, rang xay'],['date','Hẹn hò'],['late','Mở khuya'],['family','Gia đình, trẻ em']];
 const IDEAL=['Làm việc','Học bài','Cắm máy ngồi lâu','Hẹn hò','Gặp bạn bè','Chụp ảnh','Đọc sách','Đi một mình','Đi cùng gia đình','Mang thú cưng'];
 const FEAT=['Wifi','Ổ cắm','Máy lạnh','Ngoài trời','Sân thượng','Ban công','Sân vườn','Chỗ đậu ô tô','Khu hút thuốc','Thân thiện thú cưng','Có đồ ăn','Mang đi'];
@@ -243,12 +243,12 @@ function chips(box,opts,sel,name){const all=[...new Set(opts.concat(sel))];$(box
 const checked=name=>[...document.querySelectorAll(`input[name="${name}"]:checked`)].map(i=>i.value);
 
 function fill(c){cur=c;$('#name').value=c.name||'';$('#cid').value=c.id||'';$('#cidEx').textContent=c.id||'ma-quan';$('#addr').value=c.addr||'';$('#area').value=c.area||'q1';$('#d').value=c.d||'';
- $('#lat').value=c.lat??'';$('#lng').value=c.lng??'';$('#pid').value=c.pid||'';$('#o').value=c.o||'07:00';$('#cl').value=c.cl||'22:00';$('#plo').value=c.p?.[0]??35;$('#phi').value=c.p?.[1]??65;
+ $('#lat').value=c.lat??'';$('#lng').value=c.lng??'';$('#pid').value=c.pid||'';$('#o').value=c.o??'07:00';$('#cl').value=c.cl??'22:00';$('#plo').value=c.p?.[0]??35;$('#phi').value=c.p?.[1]??65;
  $('#park').value=c.park||'';$('#drink').value=c.drink||'';$('#ig').value=c.ig?'@'+c.ig:'';$('#fb').value=c.fb||'';$('#kmT').value=c.promo?.t||'';$('#kmD').value=c.promo?.d||'';$('#kmFrom').value=c.promo?.from||'';$('#kmTo').value=c.promo?.to||'';$('#kmUrl').value=c.promo?.url||'';['ri','rt','rn'].forEach(k=>$('#'+k).value=c[k]||'');$('#v30').textContent=isNew?'':'Lượt xem 30 ngày qua: '+(c.views30||0)+'.';$('#story').value=c.story||'';$('#pub').checked=c.published!==false;
  chips('#themes',THEMES,c.t||[],'t');chips('#ideal',IDEAL,c.ideal||[],'ideal');chips('#feat',FEAT,c.f||[],'f');
  $('#cid').readOnly=!isNew;$('#edTitle').textContent=isNew?'Thêm quán':c.name;$('#delBtn').hidden=isNew;$('#viewBtn').hidden=isNew;$('#viewBtn').href='/#quan-'+(c.id||'');
  $('#lookRes').innerHTML='';$('#gmLink').value='';renderPhotos();setPin();dirty=false;$('#msg').textContent=isNew?'Quán mới, chưa lưu.':'Đã lưu.'}
-function read(){return{name:$('#name').value.trim(),addr:$('#addr').value.trim(),area:$('#area').value,d:$('#d').value.trim(),lat:parseFloat($('#lat').value),lng:parseFloat($('#lng').value),pid:$('#pid').value.trim(),
+function read(){return{name:$('#name').value.trim(),addr:$('#addr').value.trim(),area:$('#area').value,d:$('#d').value.trim(),lat:parseFloat($('#lat').value),lng:parseFloat($('#lng').value),pid:$('#pid').value.trim(),osm:cur?.osm||'',
  o:$('#o').value,cl:$('#cl').value,p:[+$('#plo').value||0,+$('#phi').value||0],t:checked('t'),ideal:checked('ideal'),f:checked('f'),park:$('#park').value.trim(),drink:$('#drink').value.trim(),ig:$('#ig').value.trim().replace(/^@/,''),fb:$('#fb').value.trim(),promo:$('#kmT').value.trim()?{t:$('#kmT').value.trim(),d:$('#kmD').value.trim(),from:$('#kmFrom').value,to:$('#kmTo').value,url:$('#kmUrl').value.trim()}:null,ri:+$('#ri').value||0,rt:+$('#rt').value||0,rn:+$('#rn').value||0,story:$('#story').value.trim(),published:$('#pub').checked,sort:cur?.sort??list.length}}
 function blank(){isNew=true;idTouched=false;fill({published:true,t:[],photos:[]});setMain(false)}
 function edit(c){isNew=false;fill(c);history.replaceState(null,'','#'+c.id);setMain(true);renderList()}
