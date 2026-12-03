@@ -344,7 +344,7 @@ nav.main a[aria-current=page]{background:var(--acc);color:var(--bg)}
 }
 @media(max-width:380px){.gmeta .ar{display:none}.gmeta{justify-content:flex-end}}
 /* ===== Giao diện tối giản ===== */
-:root{--bg:light-dark(#ffffff,#121110);--card:light-dark(#ffffff,#1b1a18);--soft:light-dark(#f5f4f2,#22201e);--ink:light-dark(#1c1917,#f2efec);--mute:light-dark(#6b6460,#a8a29e);--line:light-dark(#e7e5e4,#2e2b28);--chip:var(--soft);--brand:light-dark(#8a4718,#e0a06b);--brandbg:light-dark(#8a4718,#c98a55);--red:var(--brand);--redink:var(--brand);--promo:light-dark(#c2410c,#fb923c);--ok:light-dark(#15803d,#4ade80);--acc:var(--ink);--sh:0 1px 2px light-dark(#1c19170d,#0006),0 4px 16px light-dark(#1c19170f,#0005)}
+:root{--bg:light-dark(#ffffff,#121110);--card:light-dark(#ffffff,#1b1a18);--soft:light-dark(#f5f4f2,#22201e);--ink:light-dark(#1c1917,#f2efec);--mute:light-dark(#6b6460,#a8a29e);--line:light-dark(#e7e5e4,#2e2b28);--chip:var(--soft);--brand:light-dark(#8a4718,#e0a06b);--brandbg:light-dark(#8a4718,#c98a55);--onbrand:light-dark(#fff,#1c1917);--red:var(--brand);--redink:var(--brand);--promo:light-dark(#c2410c,#fb923c);--ok:light-dark(#15803d,#4ade80);--acc:var(--ink);--sh:0 1px 2px light-dark(#1c19170d,#0006),0 4px 16px light-dark(#1c19170f,#0005)}
 ::selection{background:color-mix(in srgb,var(--brand) 22%,transparent)}
 html{accent-color:var(--brand);scrollbar-color:var(--line) transparent}
 body{font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
@@ -372,7 +372,7 @@ form.search input::placeholder{color:var(--mute)}
 form.search .btn{border-radius:9px;min-height:44px}
 .btn{border-radius:10px;font-weight:600;transition:background .15s,border-color .15s}
 .btn:hover{filter:none;border-color:color-mix(in srgb,var(--ink) 35%,var(--line))}
-.btn.red{background:var(--brandbg);border-color:var(--brandbg);color:#fff}
+.btn.red{background:var(--brandbg);border-color:var(--brandbg);color:var(--onbrand)}
 .btn.red:hover{background:color-mix(in srgb,var(--brandbg) 88%,#000)}
 .fpanel{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding:0;background:none;border:0;border-radius:0}
 .fbtn{min-height:40px;border-radius:999px;padding:0 14px;font-weight:500;font-size:15px;border-color:var(--line);background:var(--card)}
@@ -403,7 +403,7 @@ main.res{padding-top:20px}
 .pb{left:10px;top:10px;background:light-dark(#fffffff2,#1b1a18f2);color:var(--ink);font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:6px;box-shadow:0 1px 2px #0002}
 .kmb{left:10px;top:40px;background:var(--promo);color:#fff;font-size:12px;font-weight:600;padding:3px 9px;border-radius:6px}
 .sv{width:36px;height:36px;background:light-dark(#fffffff2,#1b1a18f2);color:var(--ink);box-shadow:0 1px 3px #0002}
-.sv[aria-pressed=true]{background:var(--brandbg);color:#fff}
+.sv[aria-pressed=true]{background:var(--brandbg);color:var(--onbrand)}
 .gb{padding:10px 2px 0}
 .gb h3{font-size:16px;font-weight:600;margin:0 0 2px;letter-spacing:-.01em}
 .gb h3 button:hover{text-decoration:underline;text-underline-offset:3px}
@@ -448,7 +448,7 @@ footer{background:var(--soft);border-top:0;padding:36px 0}
 dialog{border-radius:16px;box-shadow:0 24px 64px #0004}
 dialog::backdrop{background:#0c0a0999}
 .gal{background:var(--soft)}
-.gal.one .arrows{display:none}
+.gal.one .arrows,.gal.one .cap{display:none}
 .dlg-body h2{font-size:26px;font-weight:700;letter-spacing:-.025em}
 .x{width:40px;height:40px;background:light-dark(#fffffff2,#1b1a18f2);color:var(--ink);box-shadow:0 1px 3px #0003}
 .dots button{border-radius:6px}.dots button[aria-current=true]{border-color:var(--ink)}

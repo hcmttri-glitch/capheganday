@@ -39,6 +39,7 @@ Cà Phê Gần Đây (capheganday.com) giúp người trẻ Sài Gòn tìm quán
 
 - Tên: Cà Phê Gần Đây. Dòng mô tả: "Tìm quán đúng gu bạn".
 - Logo: chữ viết tay tròn màu trắng "Cà Phê Gần Đây" cạnh ly cà phê bốc khói, trên nền nâu cà phê (logo-512.png, logo-192.png). Tên trên đầu trang dùng font Mali cho gần với logo.
+- Phong cách giao diện (chọn ngày 03/12/2026): ứng dụng tối giản, giống các ứng dụng tìm địa điểm lớn: nền trắng, chữ đen, màu nâu của logo là màu nhấn duy nhất (cam đỏ chỉ dùng cho khuyến mãi), viền mảnh. Quán chưa có ảnh thật dùng bìa chữ (tên quán, khu vực trên nền màu trầm), không dùng tranh vẽ.
 
 ## Evidence on Hand
 
